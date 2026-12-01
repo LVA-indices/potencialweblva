@@ -261,7 +261,14 @@
      plantilla que se pueda desincronizar. */
   function construye() {
     const d = document.documentElement.cloneNode(true);
-    d.querySelectorAll('.adm,.panel,.flot,.aviso,.zona__botones,.zona__vacia,#fImagen,#fVideo,script,style')
+
+    /* Todo lo que es del editor y no del post. La lista por clases se quedó
+       corta al añadir el popup de publicar: se coló entero en un post real,
+       con el avatar de quien publicaba. Por eso ahora manda `data-editor`,
+       que se pone en el HTML y no hay que acordarse de actualizar aquí; la
+       lista de clases se mantiene como segunda red. */
+    d.querySelectorAll('[data-editor],.adm,.panel,.pub,.salir,.flot,.aviso,' +
+                       '.zona__botones,.zona__vacia,#fImagen,#fVideo,script,style')
       .forEach(e => e.remove());
 
     /* Todo lo que no puso el editor. Al alojarlo en Netlify, su insignia y sus

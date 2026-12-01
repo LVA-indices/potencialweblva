@@ -2404,3 +2404,23 @@ porque hay algo que pulsar. Lo mismo al quitar una entrada.
 El texto dice que el blog **tarda un par de minutos en mostrarlo**: GitHub
 Pages reconstruye, y sin ese aviso quien pulse enseguida pensaría que algo
 falló.
+
+### BUG: el popup de publicar se coló dentro de un post
+
+Al generar el post se clona la página y se borra lo que es del editor. Esa
+limpieza iba por una **lista de clases**, y al añadir el popup de publicar no se
+actualizó: el popup entero —con el avatar y el nombre de quien publicaba, y un
+botón «Desconectar este navegador»— quedó incrustado al principio de un post
+publicado de verdad. Sin los estilos del editor, que sí se borran, se veía
+crudo y enorme.
+
+Arreglado en dos capas:
+
+- **`data-editor`** en cada bloque que es del editor y no del post. Se pone al
+  escribir el HTML, no hay que acordarse de tocar nada más, y la limpieza lo
+  usa como criterio principal.
+- La lista de clases se mantiene como segunda red, ya con `.pub` y `.salir`.
+
+El post afectado se reparó quitando los bloques colados. **La lección:** una
+limpieza por lista de nombres se rompe en silencio cada vez que se añade algo;
+la marca viaja con el elemento y no se olvida.
