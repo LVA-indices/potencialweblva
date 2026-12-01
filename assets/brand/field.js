@@ -348,9 +348,53 @@
                 aviso.className = 'demo__msg demo__msg--mal';
                 return;
             }
-            aviso.textContent = 'Formulario de diseño: falta conectar el envío.';
-            aviso.className = 'demo__msg';
+            entregar(form, aviso);
         });
+    }
+
+    /* Entrega de la solicitud de demo.
+
+       Mientras el sitio no tenga servidor, se arma en el correo de quien
+       rellena el formulario: se redacta el mensaje y se abre su programa de
+       correo con todo listo hacia comercial@. Solo tiene que pulsar enviar.
+
+       Es provisional, y el costo es conocido: quien no tenga el correo
+       configurado en el equipo no vera que pase nada, asi que a los pocos
+       segundos se le ofrece la direccion a mano. El reemplazo previsto es un
+       script en la cuenta de Google de LVA que envie de verdad; cuando exista,
+       lo unico que cambia es esta funcion. */
+    /* OJO: destino de PRUEBA mientras se valida el flujo, para no ensuciar el
+       sistema de tickets. Antes del lanzamiento vuelve a comercial@lvaindices.com. */
+    const DESTINO_DEMO = 'andrea.perez@lvaindices.com';
+    /* const DESTINO_DEMO = 'comercial@lvaindices.com';  <- el definitivo */
+
+    function entregar(form, aviso) {
+        const dato = id => (document.getElementById(id) || {}).value || '';
+        const etiqueta = id => {
+            const l = form.querySelector('label[for="' + id + '"]');
+            return l ? l.textContent.replace('*', '').trim() : id;
+        };
+
+        const orden = ['d-nombre', 'd-email', 'd-empresa', 'd-tel', 'd-pais', 'd-tipo'];
+        const cuerpo = ['Solicitud de demo desde el sitio web.', '']
+            .concat(orden.map(id => etiqueta(id) + ': ' + (dato(id).trim() || '—')))
+            .concat(['', 'Mensaje:', dato('d-mensaje').trim()])
+            .join('\r\n');
+
+        const asunto = 'Solicitud de demo · ' + (dato('d-empresa').trim() || dato('d-nombre').trim());
+
+        aviso.textContent = 'Abriendo tu correo con la solicitud lista para enviar…';
+        aviso.className = 'demo__msg';
+
+        location.href = 'mailto:' + DESTINO_DEMO +
+            '?subject=' + encodeURIComponent(asunto) +
+            '&body=' + encodeURIComponent(cuerpo);
+
+        setTimeout(() => {
+            aviso.textContent = 'Si no se abrió tu programa de correo, escríbenos a ' +
+                DESTINO_DEMO + ' y te respondemos igual.';
+            aviso.className = 'demo__msg demo__msg--nota';
+        }, 2500);
     }
 
     // Menu de areas de Soluciones. Sustituye al acordeon de "Leer mas".

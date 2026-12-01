@@ -2033,3 +2033,24 @@ esto sea de verdad hace falta servidor — o aceptar que el sitio es público el
 día del lanzamiento, que es lo que terminará pasando.
 
 Al lanzar hay que quitar las dos cosas: el candado y el `robots.txt`.
+
+### El formulario de demo ya entrega
+
+Hasta ahora validaba y no enviaba. Sigue sin haber servidor, así que la entrega
+se arma en el correo de quien rellena: al enviar se abre su programa de correo
+con la solicitud redactada —nombre, correo, empresa, teléfono, país, tipo de
+organización y mensaje— lista para enviar.
+
+Va dentro de `field.js`, donde ya vivía la validación del formulario, en una
+sola función llamada `entregar`. Cuando exista el envío de verdad —un script en
+la cuenta de Google de LVA, o reutilizar `/api/request_demo` de
+web.lvaindices.com— se reemplaza solo esa función.
+
+**El costo es conocido:** quien no tenga el correo configurado en su equipo no
+ve que pase nada. Por eso, a los 2,5 segundos, el formulario ofrece la
+dirección para escribir a mano. Es peor que un envío normal y no debería
+sobrevivir al lanzamiento.
+
+**Destino de prueba.** Mientras se valida el flujo va a
+`andrea.perez@lvaindices.com`, para no ensuciar el sistema de tickets. La línea
+con el destino definitivo está al lado, comentada.
