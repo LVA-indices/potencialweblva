@@ -259,6 +259,32 @@
      Se clona el documento vivo y se le quita lo del editor. Así el archivo
      publicado es literalmente lo que hay en pantalla, sin una segunda
      plantilla que se pueda desincronizar. */
+  /* Antes de que un post salga del editor se revisa que no lleve nada del
+     editor dentro. Pasó de verdad: el popup de publicar se coló en dos posts
+     publicados, con avatar incluido. Si la limpieza falla —porque se añadió un
+     bloque nuevo, o porque la pestaña tiene cargada una versión vieja del
+     código— esto lo detiene antes de subirlo. */
+  const RASTROS = [
+    [/id="panelPublicar"|class="pub"/, 'el popup de publicar'],
+    [/id="salirPublicar"|class="salir"/, 'la capa de cierre'],
+    [/class="adm"/, 'la barra del editor'],
+    [/class="panel/, 'un panel del editor'],
+    [/class="flot"/, 'la barra de formato'],
+    [/class="aviso"/, 'el aviso'],
+    [/githubusercontent\.com/, 'el avatar de GitHub'],
+    [/Desconectar este navegador/, 'el botón de desconectar'],
+    [/<style/, 'estilos del editor']
+  ];
+
+  function revisa(html) {
+    const malos = RASTROS.filter(r => r[0].test(html)).map(r => r[1]);
+    if (malos.length) {
+      throw new Error('el post saldría con ' + malos.join(', ') +
+        ' dentro. Recarga el editor (Cmd+Shift+R) y vuelve a intentarlo.');
+    }
+    return html;
+  }
+
   function construye() {
     const d = document.documentElement.cloneNode(true);
 
@@ -331,7 +357,8 @@
     d.querySelector('body').removeAttribute('style');
 
     const cuerpo = '<script src="../assets/brand/field.js"><\/script>';
-    return '<!DOCTYPE html>\n<html lang="es">\n' + d.innerHTML.replace('</body>', cuerpo + '\n</body>') + '\n</html>\n';
+    return revisa('<!DOCTYPE html>\n<html lang="es">\n' +
+      d.innerHTML.replace('</body>', cuerpo + '\n</body>') + '\n</html>\n');
   }
 
   const baja = (contenido, nombre, tipo) => {
@@ -378,8 +405,15 @@
       avisa('Listo: descomprime el archivo encima del sitio y cada cosa va a su carpeta.', 'bien');
 
     } catch (e) {
-      /* Si algo falla, mejor los archivos sueltos que nada. */
-      baja(construye(), base() + '.html', 'text/html');
+      /* Si el post en sí no es válido no hay respaldo que valga: mejor no
+         entregar nada que entregar un archivo con el editor dentro. */
+      let html = null;
+      try { html = construye(); } catch (err) {
+        avisa('No puedo generar el post: ' + err.message, 'mal');
+        return;
+      }
+      /* El fallo fue al empaquetar: se entregan los archivos sueltos. */
+      baja(html, base() + '.html', 'text/html');
       if (media && media.tipo !== 'youtube')
         setTimeout(() => baja(media.blob, base() + '.' + media.ext), 400);
       setTimeout(() => baja(tarjeta(), base() + '-tarjeta.txt', 'text/plain'), 800);
@@ -677,6 +711,28 @@
       boton.disabled = false;
       boton.textContent = rotulo;
     }
+  });
+
+  /* Una pestaña abierta desde hace rato sigue ejecutando el código que cargó,
+     aunque el sitio ya tenga otro. Así se publicaron dos posts con el popup
+     dentro: el arreglo estaba subido, pero esa pestaña no lo tenía. Al volver a
+     la ventana se compara la versión del archivo con la que hay cargada. */
+  const VERSION = 20;
+
+  async function compruebaVersion() {
+    try {
+      const html = await (await fetch('index.html', { cache: 'no-store' })).text();
+      const m = html.match(/editor\.js\?v=(\d+)/);
+      if (m && Number(m[1]) > VERSION) {
+        avisa('Hay una versión más nueva del editor. Recarga antes de publicar.',
+              'mal', { texto: 'Recargar', url: location.href });
+      }
+    } catch (e) {}
+  }
+
+  compruebaVersion();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) compruebaVersion();
   });
 
   saluda();

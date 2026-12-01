@@ -2424,3 +2424,24 @@ Arreglado en dos capas:
 El post afectado se reparó quitando los bloques colados. **La lección:** una
 limpieza por lista de nombres se rompe en silencio cada vez que se añade algo;
 la marca viaja con el elemento y no se olvida.
+
+### Dos defensas para que el editor no vuelva a colarse en un post
+
+El popup se coló en **dos** posts publicados. La primera vez fue la limpieza,
+que iba por lista de nombres. La segunda no fue el código: el arreglo ya estaba
+subido, pero la pestaña del editor llevaba horas abierta y seguía ejecutando la
+versión que cargó. Un refresh posterior no deshace lo ya publicado.
+
+**Primera defensa: revisar el post antes de que salga.** `revisa()` busca
+rastros del editor —popup, barra, paneles, avatar, botón de desconectar,
+estilos— y si encuentra alguno lanza un error con el nombre de lo que colaría.
+Nada sale del editor sin pasar por ahí, ni al publicar ni al descargar. El
+camino de respaldo tampoco entrega el archivo: antes volvía a generarlo y
+fallaba en silencio.
+
+**Segunda defensa: avisar si la pestaña está vieja.** Al abrir y al volver a la
+ventana se compara la versión del editor con la publicada. Si hay una más
+nueva, aparece un aviso en rojo con un botón para recargar.
+
+**La lección de fondo:** no basta con arreglar el código si quien lo usa tiene
+cargada la versión anterior. Un arreglo subido no es un arreglo aplicado.
