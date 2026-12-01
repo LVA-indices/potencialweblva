@@ -17,7 +17,18 @@ git fetch -q origin
 
 echo "→ PruebaUI: incorporando lo publicado en main"
 git checkout -q PruebaUI
-git merge -q origin/main -m "Sincronizar con main" || { echo "✗ Conflicto: resuélvelo a mano"; exit 1; }
+if ! git merge -q origin/main -m "Sincronizar con main" 2>/dev/null; then
+  # El choque esperable: main borró a propósito lo que solo vive aquí, y aquí
+  # se ha modificado. Siempre gana esta rama. Cualquier otro conflicto se para.
+  OTROS=$(git diff --name-only --diff-filter=U | grep -v -E "^($(echo $SOLO_EN_PRUEBAUI | tr ' ' '|'))" || true)
+  if [ -n "$OTROS" ]; then
+    echo "✗ Conflicto en: $OTROS"; echo "  Resuélvelo a mano y vuelve a ejecutar."; exit 1
+  fi
+  echo "  · el merge quería borrar lo que solo vive aquí; se conserva"
+  git checkout HEAD -- $SOLO_EN_PRUEBAUI 2>/dev/null || true
+  git add -A
+  git commit -q -m "Sincronizar con main"
+fi
 
 # El merge puede haberse llevado lo que solo vive aquí.
 RESCATE=$(git rev-parse HEAD~1 2>/dev/null || echo HEAD)
