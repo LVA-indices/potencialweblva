@@ -2277,3 +2277,15 @@ Un fallo propio, que vale anotar: la función de las etiquetas leía una variabl
 declarada más abajo en el archivo. En JavaScript eso lanza un error, y el
 `try/catch` lo convertía en una lista vacía — fallaba en silencio, que es la
 peor forma de fallar.
+
+### Al borrar un post, también su portada
+
+El borrado quitaba la tarjeta y el archivo del post, pero dejaba la imagen de
+portada en `blog/images/` sin que nada la enlazara. Un resto invisible que se
+acumula con cada post borrado.
+
+Ahora se borra también, leyéndola de la propia tarjeta. Solo si es un archivo
+del sitio: las miniaturas de YouTube no son nuestras y no hay nada que borrar.
+
+Se encontró revisando la prueba real de Andrea: borró el post desde el editor,
+el post desapareció del blog, y la imagen seguía ahí.

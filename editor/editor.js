@@ -696,6 +696,10 @@
     /* Se recorta del HTML y se recalculan las posiciones de las demás. */
     const recorte = listadoHtml.slice(e.inicio, e.fin);
     const archivo = (recorte.match(/href="(blog\/[^"]+\.html)"/) || [])[1];
+
+    /* La portada también, o queda ocupando sitio sin que nada la enlace. Solo
+       si es un archivo del sitio: las miniaturas de YouTube no son nuestras. */
+    const imagen = (recorte.match(/<img src="(blog\/images\/[^"]+)"/) || [])[1];
     listadoHtml = listadoHtml.slice(0, e.inicio) + listadoHtml.slice(e.fin);
     entradas = leeEntradas(listadoHtml);
     pintaEntradas();
@@ -707,6 +711,7 @@
         try {
           await window.github.sube('blog.html', listadoHtml, 'Blog: quitar ' + e.titulo);
           if (archivo) await window.github.borra(archivo, 'Blog: borrar ' + e.titulo);
+          if (imagen) await window.github.borra(imagen, 'Blog: borrar la portada de ' + e.titulo);
           avisa('Quitada del blog. Se actualiza en un par de minutos.');
           listadoHtml = null;
         } catch (err) {
