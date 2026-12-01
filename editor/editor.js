@@ -39,12 +39,27 @@
      se confirma o falla al publicar importa demasiado para un renglón discreto
      en una esquina. Los de error duran más: hay algo que leer. */
   let temporizador;
-  const avisa = (t, tono) => {
+  /* El tercer argumento añade un enlace al aviso: {texto, url}. Se usa al
+     publicar, para ir a ver el resultado sin buscar la pestaña del sitio.
+     Con enlace el aviso dura más: hay algo que pulsar. */
+  const avisa = (t, tono, enlace) => {
     const a = $('#aviso');
     a.textContent = t;
     a.className = 'aviso ver' + (tono ? ' ' + tono : '');
+
+    if (enlace) {
+      const l = document.createElement('a');
+      l.className = 'aviso__ir';
+      l.href = enlace.url;
+      l.target = '_blank';
+      l.rel = 'noopener';
+      l.textContent = enlace.texto;
+      a.appendChild(l);
+    }
+
     clearTimeout(temporizador);
-    temporizador = setTimeout(() => a.classList.remove('ver'), tono === 'mal' ? 7000 : 4500);
+    const dura = enlace ? 12000 : (tono === 'mal' ? 7000 : 4500);
+    temporizador = setTimeout(() => a.classList.remove('ver'), dura);
   };
 
   const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio',
@@ -642,7 +657,8 @@
       listadoHtml = null;      /* el listado cambio: que se relea */
       cierraPub();
       empiezaDeCero(false);    /* publicado: el borrador ya no tiene sentido */
-      avisa('«' + nombre + '» está publicado. El blog se actualiza en un par de minutos.', 'bien');
+      avisa('«' + nombre + '» está publicado. El blog tarda un par de minutos en mostrarlo.',
+            'bien', { texto: 'Ver el blog', url: '../blog.html' });
 
     } catch (e) {
       /* Si la publicacion falla, Descargar vuelve a aparecer: siempre tiene que
@@ -811,7 +827,8 @@
           await window.github.sube('blog.html', listadoHtml, 'Blog: quitar ' + e.titulo);
           if (archivo) await window.github.borra(archivo, 'Blog: borrar ' + e.titulo);
           if (imagen) await window.github.borra(imagen, 'Blog: borrar la portada de ' + e.titulo);
-          avisa('«' + e.titulo + '» ya no está en el blog. Se actualiza en un par de minutos.', 'bien');
+          avisa('«' + e.titulo + '» ya no está en el blog. Tarda un par de minutos en reflejarse.',
+                'bien', { texto: 'Ver el blog', url: '../blog.html' });
           listadoHtml = null;
         } catch (err) {
           avisa('No pude quitarla: ' + err.message, 'mal');

@@ -2393,3 +2393,14 @@ Ocultarlo dejó un hueco de **79px**: el contenedor `.top` reserva el alto del
 menú (`--v5-nav-h`) para que el header fijo no se monte encima del contenido.
 Sin menú, esa reserva sobra, así que en el editor va a cero. El post publicado
 la conserva, que es donde sí hace falta.
+
+### El aviso de publicación lleva al blog
+
+Publicar terminaba en un mensaje y nada más: para comprobar el resultado había
+que buscar la pestaña del sitio. Ahora el aviso trae una pastilla **Ver el
+blog** que abre el listado en otra pestaña, y dura más que un aviso normal
+porque hay algo que pulsar. Lo mismo al quitar una entrada.
+
+El texto dice que el blog **tarda un par de minutos en mostrarlo**: GitHub
+Pages reconstruye, y sin ese aviso quien pulse enseguida pensaría que algo
+falló.
