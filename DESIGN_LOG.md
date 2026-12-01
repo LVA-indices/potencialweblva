@@ -2289,3 +2289,15 @@ del sitio: las miniaturas de YouTube no son nuestras y no hay nada que borrar.
 
 Se encontró revisando la prueba real de Andrea: borró el post desde el editor,
 el post desapareció del blog, y la imagen seguía ahí.
+
+### Cuidado al sincronizar PruebaUI con main
+
+Al traer `main` a `PruebaUI` para que la rama de trabajo tuviera los posts
+publicados, el merge arrastró también **las eliminaciones de `admin/` y
+`traspaso.html`** — que en `main` están fuera a propósito, pero en `PruebaUI`
+deben existir. La rama se quedó sin ellos.
+
+Se recuperaron del historial (nada se pierde en git), pero conviene recordar la
+asimetría: **`main` = `PruebaUI` menos la maqueta y el traspaso.** Cada
+sincronización en ese sentido hay que comprobarla, y después del merge mirar
+que `admin/` y `traspaso.html` sigan en la rama de trabajo.
