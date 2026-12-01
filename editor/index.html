@@ -36,7 +36,7 @@ body { padding-top: 54px; }
 .adm__falta[hidden]{display:none}
 .adm button.pri:hover{background:#F0C400}
 
-.panel{position:fixed;top:54px;right:16px;z-index:200;width:min(340px,calc(100vw - 32px));
+.panel{position:fixed;top:54px;right:16px;z-index:400;width:min(340px,calc(100vw - 32px));
   padding:18px;border-radius:12px;background:#fff;color:#1F1F21;
   box-shadow:0 18px 44px rgba(0,0,0,.28);font-family:'DM Sans',system-ui,sans-serif}
 .panel[hidden]{display:none}
@@ -47,6 +47,18 @@ body { padding-top: 54px; }
 .panel input:focus,.panel textarea:focus{border-color:#2FC3E3;box-shadow:0 0 0 3px rgba(47,195,227,.18)}
 .panel .cuenta{font-size:11.5px;color:#6D6E71;margin-top:5px}
 .panel .cuenta.mal{color:#D0342C}
+/* El panel de entradas es mas ancho: lista titulos, no campos. */
+.panel--ancho{width:min(460px,calc(100vw - 32px))}
+.panel__nota{margin:6px 0 14px;font-size:12px;line-height:1.5;color:#6D6E71}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 0;border-top:1px solid #EDEEF0}
+.fila:first-child{border-top:0}
+.fila strong{display:block;font-size:13.5px;font-weight:600;line-height:1.35}
+.fila span{font-size:11.5px;color:#6D6E71}
+.fila button{flex:none;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;
+  color:#D0342C;background:#fff;border:1px solid #F0D4D1;border-radius:7px}
+.fila button:hover{background:#FDF3F2;border-color:#D0342C}
+#bGuardarListado{margin-top:16px;width:100%}
 
 /* Barra flotante de formato, al estilo de Squarespace: aparece sobre lo que seleccionas. */
 .flot{position:absolute;z-index:210;display:none;gap:2px;padding:5px;border-radius:10px;
@@ -82,8 +94,17 @@ body { padding-top: 54px; }
 <div class="adm">
   <span class="adm__marca">Editor de posts<em id="ruta"></em></span>
   <span class="adm__falta" id="falta" hidden></span>
+  <button type="button" id="bEntradas">Entradas</button>
   <button type="button" id="bAjustes">Metadatos</button>
   <button type="button" class="pri" id="bDescargar">Descargar post</button>
+</div>
+
+<div class="panel panel--ancho" id="panelEntradas" hidden>
+  <h3>Entradas publicadas</h3>
+  <p class="panel__nota">Quitar una la saca del listado del blog. El archivo del post
+     sigue en el servidor hasta que se borre a mano: deja de estar enlazado.</p>
+  <div id="listaEntradas">Leyendo el blog…</div>
+  <button type="button" class="pri" id="bGuardarListado" hidden>Descargar blog.html</button>
 </div>
 
 <div class="panel" id="panel" hidden>
@@ -209,6 +230,7 @@ body { padding-top: 54px; }
 <input type="file" id="fVideo" accept="video/*" aria-label="Elegir video de cabecera" hidden>
 
 <script src="../assets/brand/field.js?v=5"></script>
-<script src="editor.js?v=6"></script>
+<script src="zip.js?v=1"></script>
+<script src="editor.js?v=8"></script>
 </body>
 </html>

@@ -2176,3 +2176,36 @@ absoluta que quedaba (`/editor/` en el traspaso).
 Las tres muletas provisionales —candado, `robots.txt` y `ENVIO_DEMO` vacío—
 quedan listadas en `docs/migrar-el-sitio.md`, con qué hacer con cada una al
 lanzar. Ninguna es más de una línea.
+
+### El blog, terminado: miniaturas, quitar entradas y un solo paquete
+
+**Las miniaturas estaban rotas.** La tarjeta del listado daba por hecho que la
+portada era siempre una imagen: con video, con YouTube o sin portada apuntaba a
+un archivo inexistente. De los cuatro casos posibles, tres salían rotos en el
+blog — y no se veía al publicar, sino después. Ahora:
+
+- **imagen** → la propia portada, que ya se descarga;
+- **video** → un fotograma extraído del video. Se prueban varios instantes y se
+  mide el brillo, porque muchos videos abren en negro: se queda con el primero
+  que no lo esté. Detectado probando con un video de intro negra, que devolvía
+  una miniatura negra;
+- **YouTube** → su miniatura publicada. Se comprueba el ancho antes de usar la
+  de alta resolución: en videos antiguos no existe y YouTube devuelve una
+  imagen gris de 120px en vez de un error;
+- **sin portada** → la tarjeta queda como bloque de color, sin imagen rota.
+
+**Quitar un post** era lo único que obligaba a editar HTML a mano. El botón
+«Entradas» lee el `blog.html` publicado, lista lo que hay y descarga el listado
+sin la entrada quitada. No borra el archivo del post —desde el navegador no se
+puede tocar el servidor— y lo dice: queda desenlazado hasta que se borre.
+
+**Un solo paquete.** Antes eran tres descargas sueltas y había que acertar
+dónde iba cada una. Ahora es un `.zip` con la estructura puesta: se descomprime
+encima del sitio y cada archivo cae en su carpeta. Si algo falla, vuelve a los
+archivos sueltos.
+
+El ZIP se escribe a mano en `editor/zip.js` (96 líneas, sin comprimir). Meter
+una librería habría sido una dependencia que arrastrar en cada migración, y el
+HTML no pesa nada mientras que imágenes y videos ya vienen comprimidos.
+Comprobado con `unzip -t`: integridad correcta, carpetas en su sitio, acentos y
+binarios intactos.
