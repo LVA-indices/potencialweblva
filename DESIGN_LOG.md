@@ -2634,3 +2634,18 @@ hasta 25px, con interlineado 1 y menos espaciado entre letras.
 
 Quedan por encima del título (1,28 veces) pero en turquesa tenue frente al
 blanco del titular: ordenan sin disputarle el sitio a lo que hay que leer.
+
+### Un solo botón «Agenda tu demo»
+
+El de la barra medía 36px de alto y el de la tarjeta 44: mismo texto, mismo
+color, mismo radio, distinto relleno. Al verlos seguidos se notaba.
+
+Ahora el tamaño lo pone `.btn-demo` una sola vez —gana el mayor, que es el que
+tiene presencia de llamada a la acción— y la variante de la tarjeta solo dice
+lo que de verdad cambia por estar ahí: su alineación.
+
+**Lo que destapó el cambio:** con el relleno mayor, entre 1000 y 1200px el
+texto se partía en dos líneas, el botón pasaba a 62px y empujaba la barra de 79
+a 86 — el alto con el que están calculadas las anclas de las secciones. Se
+resuelve impidiendo el salto de línea. Comprobado a 1440, 1200, 1100, 1000 y
+960: la barra se queda en 79 y nada desborda.

@@ -339,7 +339,14 @@ button:focus-visible,
   /* Navy sobre el amarillo: 12,16 de contraste. Blanco daría 1,39. */
   color: var(--v5-navy);
   background: var(--v5-yellow);
-  padding: 9px 16px;
+  /* Un solo tamaño para «Agenda tu demo» esté donde esté: en la barra medía
+     36px de alto y en la tarjeta 44, y se notaba al verlos seguidos. Gana el
+     mayor, que es el que tiene presencia de llamada a la acción. */
+  padding: 13px 22px;
+  /* Y nunca en dos líneas: al crecer el relleno, entre 1000 y 1200px el texto
+     se partía, el botón pasaba a 62px de alto y empujaba la barra de 79 a 86
+     —el alto con el que están calculadas las anclas. */
+  white-space: nowrap;
   border-radius: 10px;
   border: 0;
   font-family: inherit;
@@ -1017,16 +1024,10 @@ button:focus-visible,
 }
 
 /* Teal claro: es el último llamado del sitio, conviene que pese más */
+/* Solo lo que cambia por estar en la tarjeta: el resto lo pone .btn-demo. */
 .how__cta .btn-demo {
   align-self: flex-start;
-  white-space: nowrap;
-  font-size: var(--txt-secundario);
-  color: var(--v5-navy);
-  background: var(--v5-yellow);
-  padding: 13px 22px;
 }
-
-.how__cta .btn-demo:hover { color: var(--v5-navy); background: var(--v5-yellow-hover); }
 
 
 
