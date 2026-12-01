@@ -2329,3 +2329,18 @@ Dos fugas que destapó esto, ambas en el HTML publicado: la pista «Arrastra
 para elegir qué parte se ve» se colaba como `title` del lector, y el `alt` de
 la portada quedaba **vacío** si el título se escribía después de subir la
 imagen. Ahora ambos se resuelven al generar el post, no al subir la foto.
+
+### Un script para sincronizar las ramas
+
+La asimetría entre ramas —`main` es `PruebaUI` menos `admin/` y
+`traspaso.html`— hizo tropezar dos veces: al traer `main` a `PruebaUI`, el
+merge arrastra las eliminaciones y la rama de trabajo se queda sin ellos. Nada
+se pierde (está en el historial), pero hay que darse cuenta.
+
+`sincronizar.sh` hace el recorrido completo en el orden correcto: trae lo
+publicado a `PruebaUI`, **recupera lo que el merge se haya llevado**, lleva el
+trabajo a `main`, quita de ahí lo que no va publicado, y sube ambas. Comprueba
+cada paso y se detiene si algo no cuadra.
+
+Es andamiaje de esta fase, no del sitio: el día que las ramas dejen de ser
+asimétricas, sobra.
