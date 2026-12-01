@@ -37,13 +37,18 @@
       '.candado__error{margin-top:12px;font-size:13px;color:#FFC4BA;min-height:18px}';
     document.head.appendChild(css);
 
+    /* El editor y el sitio comparten la puerta, pero no dicen lo mismo. */
+    var interna = /\/editor\/|\/admin\//.test(location.pathname);
+    var titulo = interna ? 'Espacio de edición' : 'Vista previa del sitio';
+    var bajada = interna ? 'Esta pantalla es interna' : 'Aún no es público';
+
     var puerta = document.createElement('div');
     puerta.className = 'candado';
     puerta.innerHTML =
       '<form class="candado__caja">' +
       '<div class="candado__marca">LVA Índices</div>' +
-      '<h1>Espacio de edición</h1>' +
-      '<p>Esta pantalla es interna</p>' +
+      '<h1>' + titulo + '</h1>' +
+      '<p>' + bajada + '</p>' +
       '<input type="password" placeholder="Contraseña" autocomplete="current-password" ' +
       'aria-label="Contraseña" autofocus>' +
       '<button type="submit">Entrar</button>' +
