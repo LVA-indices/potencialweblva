@@ -118,6 +118,12 @@
                               placeholder="Cuéntanos cómo podemos ayudarte..." required></textarea>
                 </div>
 
+                <!-- Trampa para robots: oculta y fuera del recorrido de teclado.
+                     Si viene rellena, el envio se descarta en silencio. -->
+                <input type="text" name="website" tabindex="-1" autocomplete="off"
+                       aria-hidden="true" style="position:absolute;left:-9999px"
+                       data-trampa>
+
                 <button type="submit" class="demo__enviar">Enviar solicitud</button>
                 <p class="demo__msg" id="demo-msg" role="status" aria-live="polite"></p>
             </form>
@@ -161,6 +167,6 @@
     </div>
 </footer>
 
-<script src="assets/brand/field.js?v=2"></script>
+<script src="assets/brand/field.js?v=4"></script>
 </body>
 </html>
