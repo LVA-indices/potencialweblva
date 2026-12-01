@@ -2099,3 +2099,33 @@ corresponde — habilitando CORS no hay nada nuevo que mantener.
 
 `ENVIO_DEMO` queda vacío a propósito. Con la línea vacía el formulario avisa de
 que el envío no está conectado; nunca finge haber enviado.
+
+### El texto de párrafo sube un escalón
+
+En un MacBook Air de 13" los párrafos se leían pequeños, y al medirlos lo
+estaban: **14 a 15px** de cuerpo, cuando lo cómodo para leer en laptop son 16
+o 17. Además eran **tamaños fijos**, no fluidos: no crecían nunca, ni en una
+pantalla grande.
+
+Subieron solo los textos de lectura, un escalón cada uno:
+
+| | antes | ahora |
+|---|---|---|
+| `.about__story p`, `.data__lead`, `.awards__lead`, `.access__lead`, `.entrada__bajada`, `.product__body` | 15px | 16,5px |
+| `.step__body`, `.reports__list li`, `.demo__lista li` | 14,5–15px | 16px |
+| `.award__body`, `.how__cta-text` | 14–14,5px | 15,5px |
+| `.blog__bajada` | 15,5px | 17px |
+| `.hero__lead` (fluido) | 14,5–19px | 15,5–20,5px |
+
+**No se tocó la interfaz**: menú, botones, etiquetas, cifras de los indicadores
+y metadatos siguen en 13,5–15,5px. Si todo sube, no sube nada: lo que da
+jerarquía es la diferencia.
+
+Tampoco el cuerpo del artículo del blog, que ya estaba en 18px — el tamaño
+correcto para lectura larga.
+
+Comprobado a 1440×900, 1280×800 y en móvil: nada desborda, y las secciones de
+alto calculado (Soluciones, Premios) siguen cabiendo en pantalla de laptop.
+
+`styles.css` pasa a versionarse en los enlaces (`?v=2`) para que nadie vea la
+hoja antigua desde la caché.
