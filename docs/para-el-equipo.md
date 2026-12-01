@@ -84,9 +84,13 @@ falta es **a dónde manda los datos**.
 Eso no es diseño, es infraestructura: recibe datos de clientes potenciales y,
 cuando se rompe, no avisa —simplemente dejan de llegar solicitudes—. Hay un
 encargo escrito para IT en `docs/encargo-formulario-demo.md` con los campos
-exactos, la respuesta esperada y dos opciones. **La preferible es reutilizar
-`/api/request_demo`**, que ya existe en `web.lvaindices.com` y ya entrega donde
-corresponde: solo habría que permitir que lo llame el dominio nuevo.
+exactos y la respuesta esperada.
+
+**La vía preferible es heredar lo que ya funciona.** La web actual de LVA y
+Elevest tienen sus formularios andando, y esas solicitudes **ya entran al
+sistema de tickets**. Bastaría con permitir que el mismo punto que usa
+`web.lvaindices.com` acepte llamadas desde el dominio nuevo: ni un camino
+nuevo, ni un formato distinto, ni otro sitio donde vigilar. Ver el punto 3 bis.
 
 > **Aviso para comercial:** el formulario de la web anterior **estuvo roto**.
 > Apuntaba a un servicio externo cuya clave nunca se configuró, y solo existía
@@ -175,17 +179,47 @@ datos de sus prospectos pasen por un proveedor sin garantías contractuales es,
 como mínimo, una conversación con legal antes de decidirlo. No es una decisión
 de diseño.
 
+### Y sobre todo: esto ya existe y funciona
+
+Este es el argumento principal, por encima de todo lo anterior. **LVA ya tiene
+resuelto el problema, en producción y con tráfico real:**
+
+- **`web.lvaindices.com`** tiene su formulario de contacto —«Queremos saber de
+  ti»— que envía a un punto propio, `/api/request_demo`, dentro del mismo
+  servidor. Nada de terceros: lo único externo que carga esa web es la
+  analítica de Google.
+- **Elevest** tiene el suyo, con un selector de asunto que incluye *Solicitar
+  Demo*, *Consulta comercial*, *Cuenta para empresas* y *Problemas de acceso*.
+
+**Y esos envíos ya llegan al sistema de tickets.** Eso significa que el camino
+está probado de punta a punta: comercial ya sabe dónde mirar, ya tiene su flujo
+de trabajo montado encima, y ya se ha comprobado con solicitudes reales durante
+meses.
+
+Montar aquí un servicio externo sería **construir un segundo camino para la
+misma agua**: otro proveedor, otro sitio donde puede romperse, otro formato de
+aviso, y los prospectos de la web nueva llegando por un lado distinto que los
+de la web actual. Más trabajo, más cosas que vigilar y menos fiable que lo que
+ya está andando.
+
+Lo razonable es **heredar lo que funciona**: mismo destino, mismo formato,
+mismo sistema de tickets. Para comercial no cambia nada —las solicitudes de la
+web nueva aparecen donde siempre— y para IT es permitir que el punto que ya
+existe acepte llamadas desde el dominio nuevo.
+
 ### Qué hacemos en cambio
 
-El orden de preferencia es simple, y en los dos casos **los datos no salen de
-LVA**:
+El orden de preferencia, y en los tres casos **los datos no salen de LVA**:
 
-1. **Reutilizar `/api/request_demo`**, que ya existe en `web.lvaindices.com` y
-   ya entrega donde corresponde. Nada nuevo que construir ni que mantener.
-2. **Un script en la cuenta corporativa de Google**, si lo anterior no es
-   viable. Corre dentro de la cuenta de LVA, sin proveedores nuevos.
+1. **Reutilizar `/api/request_demo`** de `web.lvaindices.com`, que ya existe y
+   ya entrega en el sistema de tickets. Nada nuevo que construir ni mantener.
+2. **Replicar el mismo mecanismo** que use Elevest, si allí está resuelto de
+   otra forma que convenga más.
+3. **Un script en la cuenta corporativa de Google**, solo si lo anterior no es
+   viable —por ejemplo, si esa web se apaga al lanzar la nueva—. Corre dentro
+   de la cuenta de LVA, sin proveedores nuevos.
 
-Y en cualquiera de los dos, dos cosas que no son opcionales:
+Y en cualquiera de ellos, dos cosas que no son opcionales:
 
 - **Probarlo el día que se conecte**, enviando una solicitud de verdad y
   comprobando que llega.
