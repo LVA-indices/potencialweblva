@@ -459,6 +459,11 @@
         const tabs = [...strip.querySelectorAll('[role="tab"]')];
         if (!tabs.length) return;
 
+        /* La pestaña activa va en negrita, que ocupa mas ancho: sin esto las
+           demas se corren un par de pixeles al cambiar de area. Se guarda el
+           texto para que el CSS reserve de antemano el ancho de la negrita. */
+        tabs.forEach(t => { t.dataset.texto = t.textContent.trim(); });
+
         const select = (tab, mover) => {
             tabs.forEach(t => {
                 const activa = t === tab;

@@ -415,10 +415,23 @@ button:focus-visible,
   border-bottom: 1px solid var(--v5-rule-light);
 }
 
+/* .solutions es flex en columna desde que su bloque se centró en vertical. Un
+   hijo flex se dimensiona por su contenido si nadie le pone un ancho, y la
+   tira de pestañas —que no parte palabras— lo estiraba hasta 611px dentro de
+   una pantalla de 375: la página entera se desplazaba en horizontal. Con el
+   ancho fijado al del contenedor, la tira vuelve a deslizarse dentro de su
+   caja, que es como estaba pensada. */
+.solutions > .wrap { width: 100%; min-width: 0; }
+
 .tabs__strip {
   display: flex;
+  /* «safe» importa: con el centrado normal, cuando la tira no cabe el contenido
+     se sale por los dos lados y la primera pestaña queda inalcanzable — en
+     móvil empezaba cortada por «RIESGO». Con safe, si no cabe se alinea al
+     principio y se recorre deslizando. */
   justify-content: center;
-  gap: clamp(12px, 2.4vw, 38px);
+  justify-content: safe center;
+  gap: clamp(18px, 3.4vw, 56px);     /* se leían como una sola tira: más aire entre ellas */
   /* En móvil no caben las cuatro: la tira se desliza en horizontal. */
   overflow-x: auto;
   scrollbar-width: none;
@@ -429,14 +442,16 @@ button:focus-visible,
 .tab {
   flex: 0 0 auto;
   margin-bottom: -1px;                   /* el subrayado pisa la línea */
-  padding: 0 2px 14px;
+  /* Algo de padding arriba y a los lados: la zona de clic era casi el texto
+     justo, y eso se nota al usarlo aunque no se vea. */
+  padding: 6px 4px 14px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
   cursor: pointer;
   font-family: inherit;
   font-size: var(--txt-etiqueta);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--v5-on-light-body);
@@ -444,10 +459,29 @@ button:focus-visible,
   transition: color 0.18s ease, border-color 0.18s ease;
 }
 
-.tab:hover { color: var(--v5-teal-deep); }
+/* Reserva del ancho de la negrita: se dibuja el mismo texto en bold, oculto y
+   sin alto, para que la pestaña mida siempre lo mismo esté activa o no. Sin
+   esto, al cambiar de área las demás se corren un par de píxeles. */
+.tab::after {
+  content: attr(data-texto);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* Al pasar por encima se insinúa el subrayado: así se entiende que la tira es
+   navegable antes de pulsar nada. */
+.tab:hover {
+  color: var(--v5-teal-deep);
+  border-bottom-color: color-mix(in srgb, var(--v5-teal-bar) 45%, transparent);
+}
 
 .tab[aria-selected="true"] {
   color: var(--v5-teal-deep);
+  font-weight: 700;                      /* la activa pesa, no solo cambia de color */
   border-bottom-color: var(--v5-teal-bar);
   /* 2px en vez de la línea fina: al ser gráfico admite el turquesa vivo y
      sostiene el peso de color que la sección necesitaba. */

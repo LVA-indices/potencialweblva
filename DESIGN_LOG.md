@@ -2517,3 +2517,27 @@ no, así que un `@media (max-height: 860px)` recorta el aire de ambas; el umbral
 es 860 y no 900 para que a 900 no cambie nada de lo ya aprobado. A 800 de alto
 Premios cabe y Soluciones no: con cinco fichas de texto, forzarlo más sería
 estrujarlo.
+
+### Las pestañas de Soluciones se leen como navegación
+
+Eran cuatro etiquetas casi idénticas: la activa solo cambiaba de color. Ahora
+pesan 600 y la activa 700, el espacio entre ellas pasa de 12–38px a 18–56, y al
+pasar por encima se insinúa el subrayado para que se entienda que la tira es
+navegable antes de pulsar nada. La zona de clic crece un poco por arriba y por
+los lados: era casi el texto justo.
+
+El bold de la activa cambia el ancho y movía las demás dos píxeles al cambiar
+de área. Se reserva de antemano con un pseudo-elemento invisible en negrita
+(`data-texto`, puesto desde el script).
+
+**Dos fallos que esto destapó, los dos de móvil y preexistentes:**
+
+- `.solutions` es flex en columna desde que su bloque se centró en vertical, y
+  un hijo flex se dimensiona por su contenido si nadie le fija un ancho: la
+  tira de pestañas estiraba el contenedor a 611px dentro de una pantalla de
+  375 y **desplazaba la página entera en horizontal**. `width: 100%` en el
+  contenedor lo devuelve a su sitio.
+- Con `justify-content: center`, un contenido que no cabe se sale **por los dos
+  lados** y el principio queda inalcanzable: la tira empezaba cortada por
+  «RIESGO» y no había forma de ver «Distribución». `safe center` alinea al
+  inicio cuando no cabe.
