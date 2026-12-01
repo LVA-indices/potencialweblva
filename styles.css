@@ -306,7 +306,7 @@ button:focus-visible,
 .hero__lead {
   margin: clamp(26px, 3.2vw, 46px) auto 0;
   max-width: 740px;
-  font-size: clamp(14.5px, 1.32vw, 19px);
+  font-size: clamp(15.5px, 1.42vw, 20.5px);
   line-height: 1.72;
   color: var(--v5-on-dark-body);
   text-wrap: balance;
@@ -556,7 +556,7 @@ button:focus-visible,
   /* Reparte las dos líneas en vez de dejar una palabra suelta abajo. */
   text-wrap: balance;
 }
-.product__body { margin-top: 14px; font-size: 15px; line-height: 1.65; color: var(--v5-on-light-body); }
+.product__body { margin-top: 14px; font-size: 16.5px; line-height: 1.65; color: var(--v5-on-light-body); }
 
 .reports { padding-top: 14px; border-top: 1px solid var(--v5-rule-light); }
 /* Lista, no píldoras: no llevan a ninguna parte, así que no deben parecer
@@ -575,7 +575,7 @@ button:focus-visible,
   counter-increment: reporte;
   position: relative;
   padding: 9px 0 9px 34px;
-  font-size: 14.5px;
+  font-size: 16px;
   line-height: 1.5;
   color: var(--v5-on-light-body);
   border-bottom: 1px solid rgba(11, 30, 47, 0.07);
@@ -646,7 +646,7 @@ button:focus-visible,
 
 .data__lead {
   margin: 22px 0 0;
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 1.78;
   color: var(--v5-on-light-alt);
   text-align: justify;
@@ -698,7 +698,7 @@ button:focus-visible,
   margin: 26px auto 0;
   max-width: 760px;
   text-align: center;
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 1.75;
   color: var(--v5-on-dark-muted);
 }
@@ -762,7 +762,7 @@ button:focus-visible,
 .award__body {
   max-width: none;
   margin-bottom: 20px;
-  font-size: 14px;
+  font-size: 15.5px;
   line-height: 1.72;
   color: var(--v5-on-dark-dim);
   text-align: justify;
@@ -813,7 +813,7 @@ button:focus-visible,
 .about__story { margin-top: clamp(26px, 3vw, 40px); display: flex; flex-direction: column; gap: 18px; }
 
 .about__story p {
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 1.8;
   color: var(--v5-on-dark-muted);
   text-align: justify;
@@ -865,7 +865,7 @@ button:focus-visible,
 
 .how__cta-text {
   margin-top: 10px;
-  font-size: 14.5px;
+  font-size: 15.5px;
   line-height: 1.6;
   color: var(--v5-on-dark-soft);
   text-wrap: pretty;
@@ -972,7 +972,7 @@ button:focus-visible,
   color: var(--v5-on-dark);
 }
 
-.step__body { margin-top: 10px; font-size: 14.5px; line-height: 1.7; color: var(--v5-on-dark-dim); }
+.step__body { margin-top: 10px; font-size: 16px; line-height: 1.7; color: var(--v5-on-dark-dim); }
 
 /* ---------------------------------------------------------------------------
    Footer
@@ -1171,7 +1171,7 @@ button:focus-visible,
 
 .access__lead {
   margin: 12px 0 0;
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 1.6;
   color: var(--v5-on-dark-dim);
 }
@@ -1336,7 +1336,7 @@ button:focus-visible,
 .demo__lista li {
   position: relative;
   padding-left: 24px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.6;
   color: var(--v5-on-dark-muted);
 }
@@ -1466,7 +1466,7 @@ button:focus-visible,
 .blog__bajada {
   margin: 16px auto 0;
   max-width: 46ch;
-  font-size: 15.5px;
+  font-size: 17px;
   line-height: 1.65;
   color: var(--v5-on-dark-dim);
 }
@@ -1525,7 +1525,7 @@ button:focus-visible,
 
 .entrada__bajada {
   margin: 10px 0 0;
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 1.65;
   color: var(--v5-on-light-body);
 }
