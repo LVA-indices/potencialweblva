@@ -2017,3 +2017,19 @@ dure la pestaña. Vive en `assets/brand/candado.js` para no repetirlo.
 código de la página. Sirve para que la pantalla no quede a la vista de quien
 llegue por casualidad. El acceso de verdad va del lado del servidor, y es de lo
 primero a resolver cuando se decida dónde vive el sitio.
+
+### El sitio publicado va con candado y sin indexar
+
+Al publicar en GitHub Pages el sitio quedó abierto. Mientras no sea el
+lanzamiento, las cinco páginas públicas cargan el mismo candado del editor
+(`assets/brand/candado.js`), que cambia el texto según dónde esté: «Vista previa
+del sitio» fuera, «Espacio de edición» en el editor. Se suma `noindex` en cada
+página y un `robots.txt` que cierra el sitio entero a los buscadores.
+
+**Sigue sin ser seguridad.** En Pages no hay servidor donde comprobar una
+contraseña: el candado es JavaScript y el texto del sitio viaja igual en el
+HTML. Detiene a quien llega de casualidad, no a quien mira el código. Para que
+esto sea de verdad hace falta servidor — o aceptar que el sitio es público el
+día del lanzamiento, que es lo que terminará pasando.
+
+Al lanzar hay que quitar las dos cosas: el candado y el `robots.txt`.
