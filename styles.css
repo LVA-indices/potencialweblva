@@ -1102,10 +1102,15 @@ button:focus-visible,
 .step::before {
   content: counter(paso, decimal-leading-zero);
   display: block;
-  margin-bottom: 14px;
-  font-size: var(--txt-etiqueta);
+  margin-bottom: 10px;
+  /* El número ordena la secuencia: a 11,5px junto a un título de 19,5 no se
+     leía como marcador, se perdía. Sube al paso de «entrada» —hasta 25px— que
+     lo hace visible sin disputarle el sitio al título, que sigue siendo lo
+     que se lee. */
+  font-size: var(--txt-entrada);
+  line-height: 1;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   color: var(--v5-teal-navy);
   font-variant-numeric: tabular-nums;
 }

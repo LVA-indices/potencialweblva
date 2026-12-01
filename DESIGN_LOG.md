@@ -2625,3 +2625,12 @@ palabras. Quedan con cifra «+11.000 precios certificados cada día» y
 
 El cambio se replicó en la maqueta del CMS, que lleva el copy real: si no, al
 conectarla mostraría textos que ya no existen.
+
+### Los números del «cómo trabajamos»
+
+01, 02 y 03 estaban en el paso de etiqueta —11,5px— junto a títulos de 19,5: no
+se leían como marcadores de secuencia, se perdían. Suben al paso de «entrada»,
+hasta 25px, con interlineado 1 y menos espaciado entre letras.
+
+Quedan por encima del título (1,28 veces) pero en turquesa tenue frente al
+blanco del titular: ordenan sin disputarle el sitio a lo que hay que leer.
