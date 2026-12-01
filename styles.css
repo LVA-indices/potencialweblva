@@ -1747,3 +1747,7 @@ button:focus-visible,
 @media (max-height: 900px) {
   .solutions { padding-block: clamp(20px, 4vh, 72px); }
 }
+
+/* Aviso neutro del formulario de demo: la salida manual cuando el correo del
+   visitante no se abre. No es un error, así que no usa el rojo. */
+.demo__msg--nota { color: var(--v5-ink-soft, #93A7B1); }
