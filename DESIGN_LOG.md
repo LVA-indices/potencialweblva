@@ -2344,3 +2344,26 @@ cada paso y se detiene si algo no cuadra.
 
 Es andamiaje de esta fase, no del sitio: el día que las ramas dejen de ser
 asimétricas, sobra.
+
+### La barra del editor y el momento de publicar
+
+La barra se reparte en dos extremos. A la izquierda, **Editor de blog** con la
+pastilla **+ Nuevo post** pegada —es lo que se hace desde ahí— y el nombre del
+archivo que se generará. A la derecha, lo que publica: **Entradas** y
+**Publicar**.
+
+**Desaparece el panel de Metadatos.** Era un botón que había que acordarse de
+abrir, y el resumen —lo único obligatorio que no se deduce del post— se
+olvidaba. Ahora se pregunta justo donde importa: al pulsar Publicar se abre un
+popup con el **Resumen para Google ya propuesto** desde el primer párrafo,
+editable, con la etiqueta debajo y el botón de publicar al final. Se cierra
+pulsando fuera o con Escape.
+
+Si el resumen está vacío, el campo se marca en rojo con el motivo debajo y no
+publica. El error vive en el campo, no en un renglón suelto.
+
+**Los avisos pasan arriba.** Estaban abajo al centro, discretos, justo cuando
+más importaban: publicado, borrado, fallo. Ahora emergen bajo la barra, con
+color según el tono —verde para lo que salió bien, rojo para lo que falló— y
+los de error duran más, porque hay algo que leer. El de publicación nombra el
+post: «X» está publicado.

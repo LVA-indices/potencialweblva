@@ -35,10 +35,16 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+  /* Los avisos salen arriba, bajo la barra, y con tono: «bien» o «mal». Lo que
+     se confirma o falla al publicar importa demasiado para un renglón discreto
+     en una esquina. Los de error duran más: hay algo que leer. */
   let temporizador;
-  const avisa = t => {
-    const a = $('#aviso'); a.textContent = t; a.classList.add('ver');
-    clearTimeout(temporizador); temporizador = setTimeout(() => a.classList.remove('ver'), 4500);
+  const avisa = (t, tono) => {
+    const a = $('#aviso');
+    a.textContent = t;
+    a.className = 'aviso ver' + (tono ? ' ' + tono : '');
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => a.classList.remove('ver'), tono === 'mal' ? 7000 : 4500);
   };
 
   const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio',
@@ -183,37 +189,41 @@
     const u = prompt('Pega el enlace del video de YouTube', 'https://www.youtube.com/watch?v=');
     if (!u) return;
     const m = String(u).match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
-    if (!m) { avisa('No reconozco ese enlace de YouTube.'); return; }
+    if (!m) { avisa('No reconozco ese enlace de YouTube.', 'mal'); return; }
     media = { tipo: 'youtube', id: m[1] };
     pintaMedia();
   });
 
-  /* ---------- ajustes ---------- */
-  /* El panel de metadatos se comporta como un desplegable: se cierra al pulsar
-     fuera o con Escape, no solo volviendo a pulsar el botón. */
-  const panel = $('#panel'), bPanel = $('#bAjustes');
-  const cierraPanel = () => { if (panel) panel.hidden = true; };
+  /* ---------- el popup de publicar ----------
+     El resumen era un metadato aparte que había que acordarse de abrir, y se
+     olvidaba. Ahora se pregunta justo donde importa: al publicar. Llega ya
+     propuesto desde el texto del post, y se puede reescribir. */
+  const pub = $('#panelPublicar'), capaSalir = $('#salirPublicar');
 
-  /* Aviso de metadato obligatorio: se marca el botón y se pone el motivo a su
-     lado, sin abrir el panel. Lo abre quien escribe, cuando quiera. */
-  const rotuloFalta = $('#falta');
-  const marcaFalta = txt => {
-    if (!bPanel || !rotuloFalta) return;
-    bPanel.classList.add('falta');
-    rotuloFalta.textContent = txt;
-    rotuloFalta.hidden = false;
+  const cierraPub = () => {
+    if (pub) pub.hidden = true;
+    if (capaSalir) capaSalir.hidden = true;
+  };
+
+  /* Se conserva el nombre por compatibilidad con el resto del archivo. */
+  const cierraPanel = cierraPub;
+
+  const marcaFalta = () => {
+    $('#resumen')?.classList.add('mal');
+    const e = $('#errorResumen'); if (e) e.hidden = false;
   };
   const limpiaFalta = () => {
-    bPanel?.classList.remove('falta');
-    if (rotuloFalta) { rotuloFalta.hidden = true; rotuloFalta.textContent = ''; }
+    $('#resumen')?.classList.remove('mal');
+    const e = $('#errorResumen'); if (e) e.hidden = true;
   };
+
   $('#resumen')?.addEventListener('input', () => { if ($('#resumen').value.trim()) limpiaFalta(); });
-  bPanel?.addEventListener('click', e => { e.stopPropagation(); panel.hidden = !panel.hidden; });
-  panel?.addEventListener('click', e => e.stopPropagation());
-  document.addEventListener('click', () => { if (panel && !panel.hidden) cierraPanel(); });
+
+  capaSalir?.addEventListener('click', cierraPub);
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && panel && !panel.hidden) { cierraPanel(); bPanel?.focus(); }
+    if (e.key === 'Escape' && pub && !pub.hidden) { cierraPub(); $('#bPublicar')?.focus(); }
   });
+
   $('#resumen')?.addEventListener('input', () => {
     const n = $('#resumen').value.length, c = $('#cuenta');
     c.textContent = n + ' / 155';
@@ -310,10 +320,10 @@
   };
 
   $('#bDescargar')?.addEventListener('click', async () => {
-    if (!titulo()) { avisa('Falta el título.'); return; }
+    if (!titulo()) { avisa('Falta el título del post.', 'mal'); return; }
     if (!$('#resumen').value.trim()) {
-      marcaFalta('Falta el resumen para Google');
-      avisa('Falta el resumen para Google: está en Metadatos.'); return; }
+      $('#bPublicar')?.click();      /* abre el popup, que es donde se pide */
+      return; }
     limpiaFalta();
 
     const boton = $('#bDescargar');
@@ -343,7 +353,7 @@
       archivos.push({ ruta: 'blog.html', datos: await listadoActualizado() });
 
       baja(await creaZip(archivos), base() + '.zip');
-      avisa('Listo: descomprime el archivo encima del sitio y cada cosa va a su carpeta.');
+      avisa('Listo: descomprime el archivo encima del sitio y cada cosa va a su carpeta.', 'bien');
 
     } catch (e) {
       /* Si algo falla, mejor los archivos sueltos que nada. */
@@ -351,7 +361,7 @@
       if (media && media.tipo !== 'youtube')
         setTimeout(() => baja(media.blob, base() + '.' + media.ext), 400);
       setTimeout(() => baja(tarjeta(), base() + '-tarjeta.txt', 'text/plain'), 800);
-      avisa('No pude armar el paquete (' + e.message + '). Te dejo los archivos sueltos y la tarjeta en .txt.');
+      avisa('No pude armar el paquete (' + e.message + '). Te dejo los archivos sueltos y la tarjeta en .txt.', 'mal');
     } finally {
       boton.disabled = false;
       boton.textContent = rotulo;
@@ -512,27 +522,27 @@
      cargado: sin el, el editor funciona igual y se descarga el paquete. */
   const hayPublicacion = () => !!(window.github);
 
+  /* El botón de la barra dice siempre «Publicar»; quién está conectado se ve
+     dentro del popup, que es donde hace falta saberlo. */
   async function saluda() {
     if (!hayPublicacion()) return;
-    const quien = $('#quien'), bPub = $('#bPublicar');
+    const quien = $('#quien');
     const yo = await window.github.quienEs().catch(() => null);
 
-    if (!yo) { quien.hidden = true; bPub.hidden = false; bPub.textContent = 'Conectar y publicar'; return; }
-    if (yo.sinPermiso) {
-      quien.hidden = true; bPub.hidden = false; bPub.textContent = 'Conectar y publicar';
-      window.github.token(null);
+    if (!yo || yo.sinPermiso) {
+      if (yo && yo.sinPermiso) window.github.token(null);
+      if (quien) quien.hidden = true;
+      $('#bDesconectar').hidden = true;
       return;
     }
     quien.hidden = false;
     quien.innerHTML = (yo.avatar ? '<img src="' + yo.avatar + '" alt="">' : '') + esc(yo.nombre);
-    bPub.hidden = false;
-    bPub.textContent = 'Publicar';
     $('#bDesconectar').hidden = false;
   }
 
   function abreConexion() {
     $('#panelConexion').hidden = false;
-    cierraPanel();
+    cierraPub();
     $('#panelEntradas').hidden = true;
     setTimeout(() => $('#token').focus(), 50);
   }
@@ -555,7 +565,7 @@
     campo.value = ''; error.textContent = '';
     $('#panelConexion').hidden = true;
     await saluda();
-    avisa('Conectado como ' + yo.nombre + '. Ya puedes publicar.');
+    avisa('Conectado como ' + yo.nombre + '. Ya puedes publicar.', 'bien');
   });
 
   $('#bDesconectar')?.addEventListener('click', () => {
@@ -567,16 +577,44 @@
     avisa('Desconectado de este navegador.');
   });
 
-  $('#bPublicar')?.addEventListener('click', async () => {
-    if (!window.github.token()) { abreConexion(); return; }
+  /* El botón de la barra abre el popup, con el resumen ya propuesto desde el
+     texto. Publicar de verdad es el botón de dentro: así nadie publica sin ver
+     lo que va a leerse en Google. */
+  $('#bPublicar')?.addEventListener('click', ev => {
+    ev.stopPropagation();
 
-    if (!titulo()) { avisa('Falta el título.'); return; }
-    if (!$('#resumen').value.trim()) {
-      marcaFalta('Falta el resumen para Google');
-      avisa('Falta el resumen para Google: está en Metadatos.'); return; }
+    if (!titulo()) { avisa('Falta el título del post.', 'mal'); return; }
+    if (!hayPublicacion() || !window.github.token()) { abreConexion(); return; }
+
+    if (!pub.hidden) { cierraPub(); return; }
+
+    const campo = $('#resumen');
+    if (!campo.value.trim()) {
+      const propuesto = resumenDesdeTexto();
+      if (propuesto) {
+        campo.value = propuesto;
+        campo.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+
+    $('#panelEntradas').hidden = true;
+    pub.hidden = false;
+    capaSalir.hidden = false;
+    setTimeout(() => { campo.focus(); campo.setSelectionRange(campo.value.length, campo.value.length); }, 40);
+  });
+
+  pub?.addEventListener('click', ev => ev.stopPropagation());
+
+  $('#bPublicarYa')?.addEventListener('click', async () => {
+    const campo = $('#resumen');
+    if (!campo.value.trim()) {
+      marcaFalta();
+      campo.focus();
+      return;
+    }
     limpiaFalta();
 
-    const boton = $('#bPublicar');
+    const boton = $('#bPublicarYa');
     const rotulo = boton.textContent;
     boton.disabled = true;
 
@@ -600,15 +638,18 @@
           'Blog: ' + titulo() + ' (' + subidas[i][0].split('/').pop() + ')');
       }
 
+      const nombre = titulo();
       listadoHtml = null;      /* el listado cambio: que se relea */
+      cierraPub();
       empiezaDeCero(false);    /* publicado: el borrador ya no tiene sentido */
-      avisa('Publicado. El blog se actualiza en un par de minutos.');
+      avisa('«' + nombre + '» está publicado. El blog se actualiza en un par de minutos.', 'bien');
 
     } catch (e) {
       /* Si la publicacion falla, Descargar vuelve a aparecer: siempre tiene que
          haber una salida para no perder lo escrito. */
       $('#bDescargar').hidden = false;
-      avisa('No pude publicar: ' + e.message + '. Te dejo el botón Descargar para subirlo a mano.');
+      cierraPub();
+      avisa('No pude publicar: ' + e.message + '. Te dejo el botón Descargar para subirlo a mano.', 'mal');
     } finally {
       boton.disabled = false;
       boton.textContent = rotulo;
@@ -644,16 +685,6 @@
     const espacio = trozo.lastIndexOf(' ');
     return (espacio > 60 ? trozo.slice(0, espacio) : trozo).replace(/[,;:]$/, '') + '…';
   }
-
-  $('#bSugerir')?.addEventListener('click', () => {
-    const r = resumenDesdeTexto();
-    if (!r) { avisa('Escribe primero el post y vuelve a intentarlo.'); return; }
-    const campo = $('#resumen');
-    campo.value = r;
-    campo.dispatchEvent(new Event('input', { bubbles: true }));
-    campo.focus();
-    campo.setSelectionRange(r.length, r.length);
-  });
 
   /* Las etiquetas que ya usa el blog, leidas del listado publicado. */
   async function etiquetasDelBlog() {
@@ -780,10 +811,10 @@
           await window.github.sube('blog.html', listadoHtml, 'Blog: quitar ' + e.titulo);
           if (archivo) await window.github.borra(archivo, 'Blog: borrar ' + e.titulo);
           if (imagen) await window.github.borra(imagen, 'Blog: borrar la portada de ' + e.titulo);
-          avisa('Quitada del blog. Se actualiza en un par de minutos.');
+          avisa('«' + e.titulo + '» ya no está en el blog. Se actualiza en un par de minutos.', 'bien');
           listadoHtml = null;
         } catch (err) {
-          avisa('No pude quitarla: ' + err.message);
+          avisa('No pude quitarla: ' + err.message, 'mal');
           $('#bGuardarListado').hidden = false;
         }
       })();
@@ -795,7 +826,7 @@
 
   $('#bGuardarListado')?.addEventListener('click', () => {
     baja(listadoHtml, 'blog.html', 'text/html');
-    avisa('Descargado blog.html. Reemplaza el de la raíz del sitio.');
+    avisa('Descargado blog.html. Reemplaza el de la raíz del sitio.', 'bien');
   });
 
   /* ---------- borrador ----------
