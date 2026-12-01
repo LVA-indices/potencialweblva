@@ -2060,3 +2060,22 @@ explícitamente — incluirlo rompía el formulario entero.
 Destino de prueba: `andrea.perez@lvaindices.com`, para no ensuciar el sistema
 de tickets. El definitivo, `comercial@`, se cambia en el propio script sin
 tocar el sitio.
+
+### La confirmación ocupa el lugar del formulario
+
+Un renglón pequeño bajo el botón no basta para el cierre de una conversión
+comercial. Al enviarse, el formulario se oculta y en su sitio aparece un bloque
+—visto turquesa, «¡Muchas gracias!», y la promesa de contacto— del mismo ancho
+y en la misma posición, para que la página no salte.
+
+El trazo del visto se dibuja al aparecer; con `prefers-reduced-motion` no se
+anima. El foco se mueve al bloque, así que quien use teclado o lector de
+pantalla se entera de que la solicitud salió. Un botón «Enviar otra solicitud»
+devuelve el formulario vacío.
+
+El texto vive en `demo.html` con sus marcas `data-txt`, no dentro del script,
+para que sea editable como el resto del sitio.
+
+**Si el envío falla no se muestra nada de esto:** el formulario se queda donde
+está, con lo escrito intacto, y el aviso en rojo ofrece el correo. Probado
+apagando el servicio a propósito.

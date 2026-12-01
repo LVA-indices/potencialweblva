@@ -127,6 +127,19 @@
                 <button type="submit" class="demo__enviar">Enviar solicitud</button>
                 <p class="demo__msg" id="demo-msg" role="status" aria-live="polite"></p>
             </form>
+            <!-- Reemplaza al formulario cuando la solicitud sale. Vive en el HTML,
+                 no en el script, para que su texto sea editable como el resto. -->
+            <div class="gracias" id="demo-gracias" hidden>
+                <svg class="gracias__marca" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 12.5l5 5L20 7" fill="none" stroke="currentColor"
+                          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h2 class="gracias__titulo" data-txt="demo.gracias.titulo">¡Muchas gracias!</h2>
+                <p class="gracias__texto" data-txt="demo.gracias.texto">Recibimos tu solicitud.
+                    Nos comunicaremos contigo a la brevedad.</p>
+                <button type="button" class="gracias__otra" id="demo-otra">Enviar otra solicitud</button>
+            </div>
+
 
         </div>
     </section>
@@ -167,6 +180,6 @@
     </div>
 </footer>
 
-<script src="assets/brand/field.js?v=4"></script>
+<script src="assets/brand/field.js?v=5"></script>
 </body>
 </html>

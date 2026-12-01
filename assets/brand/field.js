@@ -369,6 +369,37 @@
     const ENVIO_DEMO = '';   /* <- pegar aqui la URL /exec del Apps Script */
     const CORREO_DEMO = 'andrea.perez@lvaindices.com';
 
+    function limpiar(form) {
+        form.reset();
+        [...form.querySelectorAll('[aria-invalid]')].forEach(c => c.removeAttribute('aria-invalid'));
+        [...form.querySelectorAll('.field__error')].forEach(e => e.remove());
+    }
+
+    /* El agradecimiento ocupa el lugar del formulario, no un renglon debajo.
+       El foco se mueve ahi para que quien navegue con teclado o lector de
+       pantalla se entere de que la solicitud salio. */
+    function agradecer(form) {
+        const bloque = document.getElementById('demo-gracias');
+        if (!bloque) return;
+
+        form.hidden = true;
+        bloque.hidden = false;
+        bloque.setAttribute('tabindex', '-1');
+        bloque.focus({ preventScroll: true });
+        bloque.scrollIntoView({ block: 'center', behavior: 'smooth' });
+
+        const otra = document.getElementById('demo-otra');
+        if (otra && !otra.dataset.listo) {
+            otra.dataset.listo = '1';
+            otra.addEventListener('click', () => {
+                bloque.hidden = true;
+                form.hidden = false;
+                const primero = form.querySelector('input, select, textarea');
+                if (primero) primero.focus();
+            });
+        }
+    }
+
     async function entregar(form, aviso, boton) {
         if (!ENVIO_DEMO) {
             aviso.textContent = 'El envío aún no está conectado. Escríbenos a ' + CORREO_DEMO + '.';
@@ -406,12 +437,10 @@
                 await fetch(ENVIO_DEMO, Object.assign({ mode: 'no-cors' }, cuerpo));
             }
 
-            form.reset();
-            [...form.querySelectorAll('[aria-invalid]')].forEach(c => c.removeAttribute('aria-invalid'));
-            [...form.querySelectorAll('.field__error')].forEach(e => e.remove());
-
-            aviso.textContent = 'Solicitud enviada. Te contactaremos a la brevedad.';
-            aviso.className = 'demo__msg demo__msg--bien';
+            limpiar(form);
+            aviso.textContent = '';
+            aviso.className = 'demo__msg';
+            agradecer(form);
 
         } catch (err) {
             aviso.textContent = 'No pudimos enviar la solicitud. Inténtalo de nuevo o escríbenos a ' +
