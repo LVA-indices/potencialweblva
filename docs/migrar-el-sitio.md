@@ -33,6 +33,10 @@ Provisionales, marcados en el código, una línea cada uno:
    `<meta name="robots" content="noindex, nofollow">` de las páginas.
    *Ojo: `acceso.html` lleva su propio `noindex` desde antes, a propósito.*
 
+   Quitarlos no indexa el sitio al instante: Google tiene que volver a pasar, y
+   puede tardar días o semanas. Conviene hacerlo con antelación a la fecha de
+   lanzamiento y pedir la indexación desde Search Console.
+
 3. **El envío del formulario.** En `assets/brand/field.js`, la constante
    `ENVIO_DEMO` está vacía; mientras lo esté, el formulario avisa de que no
    está conectado en vez de fingir. Ver `encargo-formulario-demo.md`.

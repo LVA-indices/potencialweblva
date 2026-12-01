@@ -8,7 +8,10 @@ Portada, Agenda tu demo, Acceso clientes, blog y un artículo de ejemplo.
 Si ves algo raro: `Cmd+Shift+R` (`Ctrl+F5` en Windows).
 
 La contraseña **no es seguridad**: está en el código de la página. Evita que el
-sitio quede a la vista de quien llegue por casualidad. No aparece en Google.
+sitio quede a la vista de quien llegue por casualidad.
+
+**Tampoco aparece en Google, a propósito:** está pedido explícitamente que no
+lo indexen. Es temporal y hay que revertirlo al lanzar — ver el final.
 
 ---
 
@@ -92,6 +95,25 @@ servidor y es de IT.
 Hoy el botón no entra a ninguna parte, a propósito.
 
 ---
+
+## Antes de lanzar
+
+Tres cosas son provisionales y hay que revertirlas. Ninguna lleva más de un
+minuto, pero si se olvidan el sitio queda invisible o a medias:
+
+1. **Quitar el candado.** Mientras esté, nadie entra sin la contraseña.
+2. **Dejar que Google lo vea.** Hoy hay un `robots.txt` que pide no indexar
+   nada, y cada página lleva una etiqueta `noindex`. Hay que borrar ambos.
+   *(La página de Acceso clientes lleva su propio `noindex` desde antes, a
+   propósito: esa se queda fuera de Google.)*
+3. **Conectar el formulario**, o el botón principal del sitio no lleva a nada.
+
+> Sobre Google: quitar el `noindex` no indexa el sitio al instante. Google
+> tiene que volver a pasar, y puede tardar días o semanas. Si hay fecha de
+> lanzamiento, conviene quitarlo con antelación y pedir la indexación desde
+> Search Console.
+
+El detalle técnico de los tres puntos está en `docs/migrar-el-sitio.md`.
 
 ## Lo que queda abierto
 
