@@ -2257,3 +2257,23 @@ a medias.
 Al limpiar hay que pasar el normalizador de los campos vacíos: un
 `contenteditable` que se vacía conserva un `<br>` y el texto de ayuda no vuelve
 a aparecer.
+
+### Los metadatos se proponen, no se imponen
+
+El resumen y la etiqueta eran lo único que había que escribir aparte, y son
+justo lo que se olvida: el resumen es lo que se lee en Google y en el listado.
+
+**El resumen se propone** desde el primer párrafo del post, cortado en un final
+de frase para caber en los 155 caracteres. Es un botón, no automático, y lo
+propuesto queda editable: un resumen escrito pensando en quien busca siempre
+será mejor que uno recortado.
+
+**La etiqueta no se adivina**, pero se ofrecen las que ya usa el blog, leídas
+del listado publicado, como pastillas y en el desplegable del campo. Eso evita
+un problema que hoy no se ve: «Ingeniería» un día e «ingenieria» otro crean dos
+etiquetas distintas. Por defecto viene **LVA**, y se escribe encima.
+
+Un fallo propio, que vale anotar: la función de las etiquetas leía una variable
+declarada más abajo en el archivo. En JavaScript eso lanza un error, y el
+`try/catch` lo convertía en una lista vacía — fallaba en silencio, que es la
+peor forma de fallar.

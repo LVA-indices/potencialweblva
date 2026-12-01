@@ -549,6 +549,85 @@
 
   saluda();
 
+  /* ---------- metadatos que se proponen solos ----------
+
+     El resumen y la etiqueta eran lo unico que habia que escribir aparte, y se
+     olvidan: el resumen es lo que se lee en Google y en el listado.
+
+     El resumen se propone desde el primer parrafo, cortado en un final de
+     frase. Es una propuesta, no una imposicion: un resumen escrito pensando en
+     quien busca siempre sera mejor, y queda editable.
+
+     La etiqueta no se adivina, pero si se ofrecen las que ya existen en el
+     blog. Eso evita el problema invisible de hoy: «Ingenieria» un dia y
+     «ingenieria» otro crean dos etiquetas distintas. */
+  const TOPE_RESUMEN = 155;
+
+  function resumenDesdeTexto() {
+    const p = texto.querySelector('p');
+    const crudo = (p ? p.textContent : texto.textContent).replace(/\s+/g, ' ').trim();
+    if (!crudo) return '';
+    if (crudo.length <= TOPE_RESUMEN) return crudo;
+
+    /* Cortar en el ultimo punto que quepa; si no hay, en la ultima palabra. */
+    const trozo = crudo.slice(0, TOPE_RESUMEN);
+    const punto = Math.max(trozo.lastIndexOf('. '), trozo.lastIndexOf('; '));
+    if (punto > 60) return trozo.slice(0, punto + 1);
+    const espacio = trozo.lastIndexOf(' ');
+    return (espacio > 60 ? trozo.slice(0, espacio) : trozo).replace(/[,;:]$/, '') + '…';
+  }
+
+  $('#bSugerir')?.addEventListener('click', () => {
+    const r = resumenDesdeTexto();
+    if (!r) { avisa('Escribe primero el post y vuelve a intentarlo.'); return; }
+    const campo = $('#resumen');
+    campo.value = r;
+    campo.dispatchEvent(new Event('input', { bubbles: true }));
+    campo.focus();
+    campo.setSelectionRange(r.length, r.length);
+  });
+
+  /* Las etiquetas que ya usa el blog, leidas del listado publicado. */
+  async function etiquetasDelBlog() {
+    try {
+      /* Se lee siempre del sitio: la variable del listado se declara mas abajo
+         y tocarla desde aqui lanzaba un error que el catch se tragaba. */
+      const html = await (await fetch('../blog.html', { cache: 'no-store' })).text();
+      const vistas = [];
+      const re = /<div class="entrada__meta">[\s\S]*?<\/div>/g;
+      let m;
+      while ((m = re.exec(html))) {
+        const spans = m[0].match(/<span>([^<]*)<\/span>/g) || [];
+        const ult = spans[spans.length - 1];
+        if (!ult) continue;
+        const t = ult.replace(/<\/?span>/g, '').trim();
+        if (t && vistas.indexOf(t) === -1) vistas.push(t);
+      }
+      return vistas;
+    } catch (e) { return []; }
+  }
+
+  const ETIQUETA_POR_DEFECTO = 'LVA';
+
+  (async function ofreceEtiquetas() {
+    const campo = $('#etiqueta');
+    if (campo && !campo.value.trim()) campo.value = ETIQUETA_POR_DEFECTO;
+
+    const vistas = await etiquetasDelBlog();
+    if (vistas.indexOf(ETIQUETA_POR_DEFECTO) === -1) vistas.unshift(ETIQUETA_POR_DEFECTO);
+    if (!vistas.length) return;
+
+    $('#etiquetasUsadas').innerHTML = vistas.map(t => `<option value="${esc(t)}">`).join('');
+    $('#etiquetasVistas').innerHTML = vistas.map(t =>
+      `<button type="button" data-etiqueta="${esc(t)}">${esc(t)}</button>`).join('');
+
+    $('#etiquetasVistas').addEventListener('click', ev => {
+      const b = ev.target.closest('[data-etiqueta]');
+      if (!b) return;
+      $('#etiqueta').value = b.dataset.etiqueta;
+    });
+  }());
+
   /* ---------- entradas publicadas ----------
 
      Quitar un post era lo único que obligaba a editar HTML a mano. Funciona
@@ -664,7 +743,7 @@
     texto.innerHTML = '';
     $('#resumen').value = '';
     $('#resumen').dispatchEvent(new Event('input', { bubbles: true }));
-    $('#etiqueta').value = '';
+    $('#etiqueta').value = ETIQUETA_POR_DEFECTO;
     media = null;
     portada = null;
     pintaMedia();

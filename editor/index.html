@@ -65,6 +65,13 @@ body { padding-top: 54px; }
 .pasos li{margin-bottom:4px}
 .pasos a{color:#056E80}
 .panel__error{margin-top:10px;font-size:12.5px;color:#D0342C;min-height:16px}
+.sugerir{margin-top:8px;padding:5px 10px;font:inherit;font-size:11.5px;cursor:pointer;
+  color:#056E80;background:#fff;border:1px solid #D8E7EA;border-radius:7px}
+.sugerir:hover{background:#F2FAFB;border-color:#2FC3E3}
+#etiquetasVistas{margin-top:6px;line-height:1.6}
+#etiquetasVistas button{padding:2px 8px;margin:0 4px 4px 0;font:inherit;font-size:11.5px;
+  cursor:pointer;color:#4A4B4D;background:#F4F5F6;border:1px solid #E4E5E7;border-radius:20px}
+#etiquetasVistas button:hover{border-color:#2FC3E3;color:#056E80}
 #bConectar,#bDesconectar{margin-top:12px;width:100%}
 #bDesconectar{background:#fff;color:#6D6E71;border:1px solid #E4E5E7}
 
@@ -140,8 +147,12 @@ body { padding-top: 54px; }
   <label for="resumen">Resumen para Google</label>
   <textarea id="resumen" rows="3" placeholder="Una o dos frases. Es lo que se lee en el buscador y en el listado."></textarea>
   <div class="cuenta" id="cuenta">0 / 155</div>
+  <button type="button" class="sugerir" id="bSugerir">Proponer desde el texto</button>
   <label for="etiqueta">Etiqueta</label>
-  <input type="text" id="etiqueta" placeholder="Ingeniería">
+  <input type="text" id="etiqueta" placeholder="Ingeniería" list="etiquetasUsadas"
+         autocomplete="off">
+  <datalist id="etiquetasUsadas"></datalist>
+  <div class="cuenta" id="etiquetasVistas"></div>
 </div>
 
 <div class="flot" id="flot">
@@ -260,6 +271,6 @@ body { padding-top: 54px; }
 <script src="../assets/brand/field.js?v=5"></script>
 <script src="publicar.js?v=1"></script>
 <script src="zip.js?v=1"></script>
-<script src="editor.js?v=10"></script>
+<script src="editor.js?v=11"></script>
 </body>
 </html>
