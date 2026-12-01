@@ -2006,3 +2006,14 @@ Van en una tarjeta propia con **subpestañas por dominio** (Distribución, Riesg
 financiero, Inversión y mercado, Compliance): se ve la introducción del dominio
 y sus fichas, cada una en su bloque con «Ficha 1 de 5». Así se edita un dominio
 a la vez, que es como se piensa el contenido.
+
+### Candado provisional en el editor
+
+El editor queda publicado junto al sitio, así que lleva la misma puerta que la
+maqueta de administración: pantalla oscura, contraseña, y la sesión dura lo que
+dure la pestaña. Vive en `assets/brand/candado.js` para no repetirlo.
+
+**No protege nada.** La contraseña está en ese archivo y se lee abriendo el
+código de la página. Sirve para que la pantalla no quede a la vista de quien
+llegue por casualidad. El acceso de verdad va del lado del servidor, y es de lo
+primero a resolver cuando se decida dónde vive el sitio.
