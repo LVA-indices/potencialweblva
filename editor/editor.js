@@ -251,28 +251,163 @@
       marcaFalta('Falta el resumen para Google');
       avisa('Falta el resumen para Google: está en Metadatos.'); return; }
     limpiaFalta();
-    baja(construye(), base() + '.html', 'text/html');
-    if (media && media.tipo !== 'youtube')
-      setTimeout(() => baja(media.blob, base() + '.' + media.ext), 400);
-    /* Tercer archivo: el listado ya actualizado, para no pegar nada a mano. */
+
+    const boton = $('#bDescargar');
+    boton.disabled = true;
+    const rotulo = boton.textContent;
+    boton.textContent = 'Preparando…';
+
     try {
-      const listado = await listadoActualizado();
-      setTimeout(() => baja(listado, 'blog.html', 'text/html'), 800);
-      avisa('Tres archivos: el post va en blog/, la imagen en blog/images/ y blog.html reemplaza al de la raíz.');
+      await preparaPortada();
+
+      /* Un solo archivo con la estructura ya puesta: se descomprime encima
+         del sitio y cada cosa cae en su carpeta. Antes eran tres descargas
+         sueltas y había que acertar dónde iba cada una. */
+      const archivos = [
+        { ruta: 'blog/' + base() + '.html', datos: construye() }
+      ];
+
+      if (media && media.tipo === 'imagen')
+        archivos.push({ ruta: 'blog/images/' + base() + '.' + media.ext, datos: media.blob });
+
+      if (media && media.tipo === 'video') {
+        archivos.push({ ruta: 'blog/images/' + base() + '.' + media.ext, datos: media.blob });
+        if (portada && portada.blob)
+          archivos.push({ ruta: 'blog/images/' + portada.nombre, datos: portada.blob });
+      }
+
+      archivos.push({ ruta: 'blog.html', datos: await listadoActualizado() });
+
+      baja(await creaZip(archivos), base() + '.zip');
+      avisa('Listo: descomprime el archivo encima del sitio y cada cosa va a su carpeta.');
+
     } catch (e) {
-      baja(tarjeta(), base() + '-tarjeta.txt', 'text/plain');
-      avisa('No pude actualizar el listado (' + e.message + '). Te dejo la tarjeta en .txt para pegarla en blog.html.');
+      /* Si algo falla, mejor los archivos sueltos que nada. */
+      baja(construye(), base() + '.html', 'text/html');
+      if (media && media.tipo !== 'youtube')
+        setTimeout(() => baja(media.blob, base() + '.' + media.ext), 400);
+      setTimeout(() => baja(tarjeta(), base() + '-tarjeta.txt', 'text/plain'), 800);
+      avisa('No pude armar el paquete (' + e.message + '). Te dejo los archivos sueltos y la tarjeta en .txt.');
+    } finally {
+      boton.disabled = false;
+      boton.textContent = rotulo;
     }
   });
 
   /* La tarjeta del listado, con el mismo marcado que usa blog.html */
+  /* La miniatura del listado.
+
+     Antes se asumia que la portada siempre era una imagen: con video, con
+     YouTube o sin portada, la tarjeta apuntaba a un archivo inexistente y
+     salia rota en el blog. Ahora cada caso resuelve la suya:
+
+       imagen   -> la propia portada, que ya se descarga
+       video    -> un fotograma extraido del video, descargado aparte
+       YouTube  -> la miniatura que YouTube ya publica del video
+       nada     -> sin imagen; la tarjeta queda como bloque de color
+
+     Se calcula al pulsar Descargar, porque sacar el fotograma lleva su tiempo. */
+  let portada = null;    /* { src, blob, nombre } */
+
+  function fotogramaDeVideo(blob) {
+    return new Promise(resolve => {
+      const v = document.createElement('video');
+      v.preload = 'auto';
+      v.muted = true;
+      v.playsInline = true;
+      v.src = URL.createObjectURL(blob);
+
+      /* Se prueban varios instantes y se mide el brillo: muchos videos abren
+         en negro o con un fundido, y el primer fotograma util no esta donde
+         uno cree. Se queda con el primero que no sea practicamente negro; si
+         ninguno lo es, devuelve el ultimo (mejor eso que nada). */
+      const momentos = [0.1, 0.25, 0.5, 0.75];
+      let paso = 0, mejor = null, mejorBrillo = -1;
+
+      const fin = () => { URL.revokeObjectURL(v.src); resolve(mejor); };
+      const corta = setTimeout(fin, 12000);
+
+      const dibuja = () => {
+        const c = document.createElement('canvas');
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(v, 0, 0);
+
+        /* Brillo medio sobre una rejilla, no sobre cada pixel. */
+        let suma = 0, n = 0;
+        const d = ctx.getImageData(0, 0, c.width, c.height).data;
+        for (let k = 0; k < d.length; k += 4 * 97) { suma += (d[k] + d[k+1] + d[k+2]) / 3; n++; }
+        const brillo = n ? suma / n : 0;
+
+        return { c, brillo };
+      };
+
+      const siguiente = () => {
+        if (paso >= momentos.length) { clearTimeout(corta); fin(); return; }
+        const dur = (isFinite(v.duration) && v.duration > 0) ? v.duration : 4;
+        v.currentTime = Math.max(0.05, dur * momentos[paso++]);
+      };
+
+      v.addEventListener('error', () => { clearTimeout(corta); fin(); });
+      v.addEventListener('loadeddata', siguiente);
+
+      v.addEventListener('seeked', () => {
+        let r;
+        try { r = dibuja(); } catch (e) { clearTimeout(corta); fin(); return; }
+
+        if (r.brillo > mejorBrillo) {
+          mejorBrillo = r.brillo;
+          r.c.toBlob(b => {
+            mejor = b;
+            if (r.brillo >= 18) { clearTimeout(corta); fin(); }   /* suficientemente claro */
+            else siguiente();
+          }, 'image/jpeg', 0.86);
+        } else {
+          siguiente();
+        }
+      });
+    });
+  }
+
+  async function preparaPortada() {
+    if (!media) { portada = null; return; }
+
+    if (media.tipo === 'imagen') {
+      portada = { src: 'blog/images/' + base() + '.' + media.ext };
+      return;
+    }
+
+    if (media.tipo === 'youtube') {
+      /* maxresdefault no existe en videos antiguos, y YouTube no devuelve un
+         error: entrega una imagen gris de 120px. Se comprueba el ancho y se
+         cae a hqdefault, que existe siempre. */
+      const mide = u => new Promise(ok => {
+        const i = new Image();
+        i.onload = () => ok(i.naturalWidth);
+        i.onerror = () => ok(0);
+        i.src = u;
+      });
+      const alta = 'https://img.youtube.com/vi/' + media.id + '/maxresdefault.jpg';
+      const ancho = await mide(alta);
+      portada = { src: ancho > 320 ? alta
+                     : 'https://img.youtube.com/vi/' + media.id + '/hqdefault.jpg' };
+      return;
+    }
+
+    const foto = await fotogramaDeVideo(media.blob);
+    portada = foto
+      ? { src: 'blog/images/' + base() + '-portada.jpg', blob: foto, nombre: base() + '-portada.jpg' }
+      : null;
+  }
+
   const tarjeta = () => {
-    const ext = media && media.tipo !== 'youtube' ? media.ext : 'jpg';
     return '            <a class="entrada" href="blog/' + base() + '.html">\n' +
-'                <div class="entrada__foto">\n' +
-'                    <img src="blog/images/' + base() + '.' + ext + '"\n' +
-'                         alt="' + esc(titulo()) + '" loading="lazy">\n' +
-'                </div>\n' +
+(portada
+  ? '                <div class="entrada__foto">\n' +
+    '                    <img src="' + portada.src + '"\n' +
+    '                         alt="' + esc(titulo()) + '" loading="lazy">\n' +
+    '                </div>\n'
+  : '                <div class="entrada__foto"></div>\n') +
 '                <div class="entrada__meta">\n' +
 '                    <span>' + esc($('[data-campo="fecha"]').textContent.trim()) + '</span>\n' +
 '                    <i></i>\n' +
@@ -302,6 +437,213 @@
     const bloque = tarjeta().split('\n').join(eol);
     return html.slice(0, corte) + eol + eol + bloque + html.slice(corte);
   };
+
+  /* ---------- publicar ----------
+
+     Todo lo que sabe de GitHub vive en publicar.js. Aqui solo se usa si esta
+     cargado: sin el, el editor funciona igual y se descarga el paquete. */
+  const hayPublicacion = () => !!(window.github);
+
+  async function saluda() {
+    if (!hayPublicacion()) return;
+    const quien = $('#quien'), bPub = $('#bPublicar');
+    const yo = await window.github.quienEs().catch(() => null);
+
+    if (!yo) { quien.hidden = true; bPub.hidden = false; bPub.textContent = 'Conectar y publicar'; return; }
+    if (yo.sinPermiso) {
+      quien.hidden = true; bPub.hidden = false; bPub.textContent = 'Conectar y publicar';
+      window.github.token(null);
+      return;
+    }
+    quien.hidden = false;
+    quien.innerHTML = (yo.avatar ? '<img src="' + yo.avatar + '" alt="">' : '') + esc(yo.nombre);
+    bPub.hidden = false;
+    bPub.textContent = 'Publicar';
+    $('#bDesconectar').hidden = false;
+  }
+
+  function abreConexion() {
+    $('#panelConexion').hidden = false;
+    cierraPanel();
+    $('#panelEntradas').hidden = true;
+    setTimeout(() => $('#token').focus(), 50);
+  }
+
+  $('#bConectar')?.addEventListener('click', async () => {
+    const campo = $('#token'), error = $('#errorConexion');
+    const t = campo.value.trim();
+    if (!t) { error.textContent = 'Pega la credencial.'; return; }
+
+    error.textContent = 'Comprobando…';
+    window.github.token(t);
+    const yo = await window.github.quienEs().catch(() => null);
+
+    if (!yo) { window.github.token(null); error.textContent = 'Esa credencial no sirve o ha caducado.'; return; }
+    if (yo.sinPermiso) {
+      window.github.token(null);
+      error.textContent = 'La credencial no tiene permiso de escritura en el repositorio.';
+      return;
+    }
+    campo.value = ''; error.textContent = '';
+    $('#panelConexion').hidden = true;
+    await saluda();
+    avisa('Conectado como ' + yo.nombre + '. Ya puedes publicar.');
+  });
+
+  $('#bDesconectar')?.addEventListener('click', () => {
+    window.github.token(null);
+    $('#quien').hidden = true;
+    $('#bPublicar').textContent = 'Conectar y publicar';
+    $('#bDesconectar').hidden = true;
+    $('#panelConexion').hidden = true;
+    avisa('Desconectado de este navegador.');
+  });
+
+  $('#bPublicar')?.addEventListener('click', async () => {
+    if (!window.github.token()) { abreConexion(); return; }
+
+    if (!titulo()) { avisa('Falta el título.'); return; }
+    if (!$('#resumen').value.trim()) {
+      marcaFalta('Falta el resumen para Google');
+      avisa('Falta el resumen para Google: está en Metadatos.'); return; }
+    limpiaFalta();
+
+    const boton = $('#bPublicar');
+    const rotulo = boton.textContent;
+    boton.disabled = true;
+
+    try {
+      boton.textContent = 'Preparando…';
+      await preparaPortada();
+
+      const subidas = [['blog/' + base() + '.html', construye()]];
+      if (media && media.tipo === 'imagen')
+        subidas.push(['blog/images/' + base() + '.' + media.ext, media.blob]);
+      if (media && media.tipo === 'video') {
+        subidas.push(['blog/images/' + base() + '.' + media.ext, media.blob]);
+        if (portada && portada.blob) subidas.push(['blog/images/' + portada.nombre, portada.blob]);
+      }
+      subidas.push(['blog.html', await listadoActualizado()]);
+
+      /* De uno en uno: cada subida es un commit y la API los encadena. */
+      for (let i = 0; i < subidas.length; i++) {
+        boton.textContent = 'Publicando ' + (i + 1) + '/' + subidas.length + '…';
+        await window.github.sube(subidas[i][0], subidas[i][1],
+          'Blog: ' + titulo() + ' (' + subidas[i][0].split('/').pop() + ')');
+      }
+
+      listadoHtml = null;      /* el listado cambio: que se relea */
+      avisa('Publicado. El blog se actualiza en un par de minutos.');
+
+    } catch (e) {
+      /* Si la publicacion falla, Descargar vuelve a aparecer: siempre tiene que
+         haber una salida para no perder lo escrito. */
+      $('#bDescargar').hidden = false;
+      avisa('No pude publicar: ' + e.message + '. Te dejo el botón Descargar para subirlo a mano.');
+    } finally {
+      boton.disabled = false;
+      boton.textContent = rotulo;
+    }
+  });
+
+  saluda();
+
+  /* ---------- entradas publicadas ----------
+
+     Quitar un post era lo único que obligaba a editar HTML a mano. Funciona
+     como el resto del editor: lee el blog.html que está publicado, deja
+     quitar entradas, y descarga el blog.html actualizado.
+
+     No borra el archivo del post: desde el navegador no se puede tocar el
+     servidor. Lo que hace es desenlazarlo, y lo dice claramente. */
+  let listadoHtml = null;      /* el blog.html tal cual, para recortarlo */
+  let entradas = [];           /* { titulo, fecha, inicio, fin } */
+
+  function leeEntradas(html) {
+    const fuera = [];
+    const re = /[ \t]*<a class="entrada"[\s\S]*?<\/a>/g;
+    let m;
+    while ((m = re.exec(html))) {
+      const trozo = m[0];
+      const t = trozo.match(/class="entrada__titulo"[^>]*>([\s\S]*?)<\/h2>/);
+      const f = trozo.match(/<span>([^<]*)<\/span>/);
+      fuera.push({
+        titulo: t ? t[1].replace(/<[^>]+>/g, '').trim() : '(sin título)',
+        fecha: f ? f[1].trim() : '',
+        inicio: m.index,
+        fin: m.index + trozo.length
+      });
+    }
+    return fuera;
+  }
+
+  function pintaEntradas() {
+    const caja = $('#listaEntradas');
+    if (!entradas.length) { caja.textContent = 'No hay entradas en el listado.'; return; }
+    caja.innerHTML = entradas.map((e, i) => `
+      <div class="fila" data-i="${i}">
+        <div><strong>${esc(e.titulo)}</strong><span>${esc(e.fecha)}</span></div>
+        <button type="button" data-quitar="${i}">Quitar</button>
+      </div>`).join('');
+  }
+
+  async function abreEntradas() {
+    const panelE = $('#panelEntradas');
+    panelE.hidden = false;
+    cierraPanel();
+    if (listadoHtml) return;
+    try {
+      listadoHtml = await (await fetch('../blog.html', { cache: 'no-store' })).text();
+      entradas = leeEntradas(listadoHtml);
+      pintaEntradas();
+    } catch (e) {
+      $('#listaEntradas').textContent = 'No pude leer el blog (' + e.message + ').';
+    }
+  }
+
+  $('#bEntradas')?.addEventListener('click', () => {
+    const panelE = $('#panelEntradas');
+    if (panelE.hidden) abreEntradas(); else panelE.hidden = true;
+  });
+
+  $('#listaEntradas')?.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-quitar]');
+    if (!b) return;
+    const i = +b.dataset.quitar;
+    const e = entradas[i];
+    if (!confirm('¿Quitar «' + e.titulo + '» del listado del blog?')) return;
+
+    /* Se recorta del HTML y se recalculan las posiciones de las demás. */
+    const recorte = listadoHtml.slice(e.inicio, e.fin);
+    const archivo = (recorte.match(/href="(blog\/[^"]+\.html)"/) || [])[1];
+    listadoHtml = listadoHtml.slice(0, e.inicio) + listadoHtml.slice(e.fin);
+    entradas = leeEntradas(listadoHtml);
+    pintaEntradas();
+
+    /* Conectada: se borra de verdad, archivo incluido. Sin conexión queda el
+       listado para descargar y el post sigue en el servidor, desenlazado. */
+    if (hayPublicacion() && window.github.token()) {
+      (async () => {
+        try {
+          await window.github.sube('blog.html', listadoHtml, 'Blog: quitar ' + e.titulo);
+          if (archivo) await window.github.borra(archivo, 'Blog: borrar ' + e.titulo);
+          avisa('Quitada del blog. Se actualiza en un par de minutos.');
+          listadoHtml = null;
+        } catch (err) {
+          avisa('No pude quitarla: ' + err.message);
+          $('#bGuardarListado').hidden = false;
+        }
+      })();
+      return;
+    }
+
+    $('#bGuardarListado').hidden = false;
+  });
+
+  $('#bGuardarListado')?.addEventListener('click', () => {
+    baja(listadoHtml, 'blog.html', 'text/html');
+    avisa('Descargado blog.html. Reemplaza el de la raíz del sitio.');
+  });
 
   /* ---------- borrador ----------
      Solo texto: la imagen ocuparía demasiado en el almacenamiento del navegador. */

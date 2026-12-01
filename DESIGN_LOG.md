@@ -2154,3 +2154,90 @@ cuerpo. Las secciones de alto calculado siguen cabiendo.
 **La lección:** el tamaño del cuerpo no se cambia solo. Cada vez que se mueva,
 hay que recorrer los pares título/texto — sobre todo los de tamaño fijo, que no
 acompañan al resto.
+
+### No se conecta el editor a GitHub: portabilidad primero  *(superado — ver más abajo)*
+
+Se evaluó que el editor publicara solo, hablando con la API de GitHub y
+guardando una credencial en el navegador. **Se descarta.** Sería código atado a
+un servicio concreto, con credenciales que gestionar, y habría que desmontarlo
+el día que el sitio se mude a servidor propio. Exactamente la muleta que no se
+quiere.
+
+El editor sigue generando **archivos del sitio**: el post, su imagen y el
+`blog.html` actualizado. Subirlos funciona igual en GitHub hoy que por FTP
+mañana. El método de subida cambia con el host; los archivos no.
+
+Una auditoría de portabilidad confirmó que el sitio ya se mueve casi con
+copiar y pegar: ningún dominio escrito en el código, todas las rutas
+relativas, sin estado guardado salvo el candado, y como únicas dependencias
+externas Google Fonts y el enlace a LinkedIn. Se corrigió la única ruta
+absoluta que quedaba (`/editor/` en el traspaso).
+
+Las tres muletas provisionales —candado, `robots.txt` y `ENVIO_DEMO` vacío—
+quedan listadas en `docs/migrar-el-sitio.md`, con qué hacer con cada una al
+lanzar. Ninguna es más de una línea.
+
+**Esta decisión se revisó el mismo día.** Aislando lo de GitHub en un archivo
+propio deja de ser una muleta —se borra el archivo y ya—, y quienes publican
+ya son colaboradores del repositorio. Ver «Publicar desde el editor».
+
+### El blog, terminado: miniaturas, quitar entradas y un solo paquete
+
+**Las miniaturas estaban rotas.** La tarjeta del listado daba por hecho que la
+portada era siempre una imagen: con video, con YouTube o sin portada apuntaba a
+un archivo inexistente. De los cuatro casos posibles, tres salían rotos en el
+blog — y no se veía al publicar, sino después. Ahora:
+
+- **imagen** → la propia portada, que ya se descarga;
+- **video** → un fotograma extraído del video. Se prueban varios instantes y se
+  mide el brillo, porque muchos videos abren en negro: se queda con el primero
+  que no lo esté. Detectado probando con un video de intro negra, que devolvía
+  una miniatura negra;
+- **YouTube** → su miniatura publicada. Se comprueba el ancho antes de usar la
+  de alta resolución: en videos antiguos no existe y YouTube devuelve una
+  imagen gris de 120px en vez de un error;
+- **sin portada** → la tarjeta queda como bloque de color, sin imagen rota.
+
+**Quitar un post** era lo único que obligaba a editar HTML a mano. El botón
+«Entradas» lee el `blog.html` publicado, lista lo que hay y descarga el listado
+sin la entrada quitada. No borra el archivo del post —desde el navegador no se
+puede tocar el servidor— y lo dice: queda desenlazado hasta que se borre.
+
+**Un solo paquete.** Antes eran tres descargas sueltas y había que acertar
+dónde iba cada una. Ahora es un `.zip` con la estructura puesta: se descomprime
+encima del sitio y cada archivo cae en su carpeta. Si algo falla, vuelve a los
+archivos sueltos.
+
+El ZIP se escribe a mano en `editor/zip.js` (96 líneas, sin comprimir). Meter
+una librería habría sido una dependencia que arrastrar en cada migración, y el
+HTML no pesa nada mientras que imágenes y videos ya vienen comprimidos.
+Comprobado con `unzip -t`: integridad correcta, carpetas en su sitio, acentos y
+binarios intactos.
+
+### Publicar desde el editor, sin descargar nada
+
+El editor ya no entrega archivos: los sube al repositorio y GitHub Pages
+reconstruye el sitio en un par de minutos. Quitar una entrada también borra de
+verdad —listado y archivo del post— cuando hay conexión.
+
+**Todo lo que sabe de GitHub vive en `editor/publicar.js`, y solo ahí.** Es una
+pieza desmontable: el día que el sitio se mude a un servidor propio se borra
+ese archivo y su línea en `editor/index.html`, y el resto sigue funcionando. El
+editor nunca depende de que exista: sin él, o sin credencial, se descarga el
+paquete como antes.
+
+Se descartó en su momento por considerarlo una muleta. Aislado así no lo es, y
+quienes publican ya son colaboradores del repositorio: la credencial no da
+ningún acceso nuevo, solo evita abrir GitHub. Se revoca desde GitHub.
+
+La credencial se pide una vez, se guarda en ese navegador, y se comprueba que
+tenga permiso de escritura **en este repositorio** antes de aceptarla — no basta
+con que sea una cuenta válida. Arriba se ve siempre quién está conectado.
+
+**Descargar queda oculto**, pero reaparece si la publicación falla: siempre
+tiene que haber una salida para no perder lo escrito.
+
+Ojo con una divergencia posible: si se publica un post en `main` mientras
+`PruebaUI` tiene cambios en `blog.html`, el siguiente merge choca en ese
+archivo. Se resuelve quedándose con el `blog.html` de `main`, que es el que
+tiene los posts reales.
