@@ -2079,3 +2079,23 @@ para que sea editable como el resto del sitio.
 **Si el envío falla no se muestra nada de esto:** el formulario se queda donde
 está, con lo escrito intacto, y el aviso en rojo ofrece el correo. Probado
 apagando el servicio a propósito.
+
+### La conexión del formulario pasa a IT
+
+El formulario está terminado —validación, confirmación, manejo del error,
+trampa para robots— y probado de punta a punta contra un receptor local. Lo que
+falta es **a dónde envía**, y eso deja de ser trabajo de diseño: es
+infraestructura de negocio, recibe datos de clientes y cuando se rompe no avisa.
+
+Se intentó resolver con un Apps Script. No prosperó: la implementación publicada
+no incluía el código (ni `doPost` ni `doGet`), y depurarlo a ciegas, sin acceso
+a la cuenta, costaba más que encargarlo. Además habría quedado colgando de una
+cuenta personal, que es justo lo que no se quiere para el canal comercial.
+
+El encargo está en `docs/encargo-formulario-demo.md`: qué campos se envían, qué
+debe responder, y las dos opciones. La preferible es reutilizar
+`/api/request_demo`, que ya existe en web.lvaindices.com y ya entrega donde
+corresponde — habilitando CORS no hay nada nuevo que mantener.
+
+`ENVIO_DEMO` queda vacío a propósito. Con la línea vacía el formulario avisa de
+que el envío no está conectado; nunca finge haber enviado.
