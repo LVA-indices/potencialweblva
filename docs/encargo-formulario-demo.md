@@ -87,11 +87,13 @@ Dos condiciones:
 Durante las pruebas: `andrea.perez@lvaindices.com`.
 Al lanzar: `comercial@lvaindices.com`.
 
-## Dos avisos
+## Dos notas
 
-- **El formulario anterior estuvo roto.** La web antigua enviaba a un servicio
-  externo (Web3Forms) cuya clave nunca se configuró: quedó el texto de ejemplo
-  `YOUR_ACCESS_KEY_HERE`. Las solicitudes enviadas desde el blog fallaban. Vale
-  la pena avisar a comercial por si alguien escribió y nadie respondió.
-- **Preferimos no usar servicios externos de formularios.** Implican que los
-  datos de cada prospecto pasen por un tercero sin garantías contractuales.
+- **No se retoma el servicio externo del prototipo anterior.** Apuntaba a
+  Web3Forms con la clave de ejemplo sin configurar, así que nunca funcionó —ese
+  prototipo no llegó a usarse—. Y sobre todo: implica que los datos de cada
+  solicitud pasen por un tercero sin garantías contractuales, cosa que no
+  corresponde para LVA.
+- **Lo preferible es heredar lo que ya funciona.** `web.lvaindices.com` y
+  Elevest tienen sus formularios andando y esas solicitudes ya entran al
+  sistema de tickets. Reutilizar ese camino evita montar uno paralelo.
