@@ -2034,23 +2034,29 @@ día del lanzamiento, que es lo que terminará pasando.
 
 Al lanzar hay que quitar las dos cosas: el candado y el `robots.txt`.
 
-### El formulario de demo ya entrega
+### El formulario de demo envía de verdad
 
-Hasta ahora validaba y no enviaba. Sigue sin haber servidor, así que la entrega
-se arma en el correo de quien rellena: al enviar se abre su programa de correo
-con la solicitud redactada —nombre, correo, empresa, teléfono, país, tipo de
-organización y mensaje— lista para enviar.
+Primero se probó abriendo el correo del visitante. **No sirve**: a quien lo
+probó no se le abrió nada, y aunque funcione obliga a la persona a enviar un
+correo por su cuenta. Descartado; no reproponerlo.
 
-Va dentro de `field.js`, donde ya vivía la validación del formulario, en una
-sola función llamada `entregar`. Cuando exista el envío de verdad —un script en
-la cuenta de Google de LVA, o reutilizar `/api/request_demo` de
-web.lvaindices.com— se reemplaza solo esa función.
+El envío va a un Apps Script publicado en la cuenta de Google de LVA
+(`docs/apps-script-demo.gs`), que recibe los campos y manda el correo. No
+interviene ningún proveedor externo, el sitio no guarda ninguna clave, y la URL
+del script solo permite enviar.
 
-**El costo es conocido:** quien no tenga el correo configurado en su equipo no
-ve que pase nada. Por eso, a los 2,5 segundos, el formulario ofrece la
-dirección para escribir a mano. Es peor que un envío normal y no debería
-sobrevivir al lanzamiento.
+La dirección se pega en `ENVIO_DEMO`, dentro de `field.js`. Mientras esté
+vacía, el formulario lo dice en vez de fingir que envió.
 
-**Destino de prueba.** Mientras se valida el flujo va a
-`andrea.perez@lvaindices.com`, para no ensuciar el sistema de tickets. La línea
-con el destino definitivo está al lado, comentada.
+Apps Script no declara CORS de forma fiable, así que si la respuesta no se
+puede leer se reintenta en modo opaco: el envío ocurre igual aunque no se pueda
+confirmar.
+
+Lleva un campo trampa para robots (`website`), oculto y fuera del recorrido de
+teclado; si llega relleno, el script descarta el envío en silencio. Ojo: ese
+campo vive fuera de un `.field`, así que la validación lo excluye
+explícitamente — incluirlo rompía el formulario entero.
+
+Destino de prueba: `andrea.perez@lvaindices.com`, para no ensuciar el sistema
+de tickets. El definitivo, `comercial@`, se cambia en el propio script sin
+tocar el sitio.

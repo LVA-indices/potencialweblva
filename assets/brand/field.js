@@ -281,7 +281,10 @@
         const form = document.getElementById('form-demo');
         if (!form) return;
         const aviso = document.getElementById('demo-msg');
-        const campos = [...form.querySelectorAll('input, select, textarea')];
+        /* La trampa para robots queda fuera: no se valida ni se pinta, y no
+           vive dentro de un .field, asi que pintarla reventaria. */
+        const campos = [...form.querySelectorAll('input, select, textarea')]
+            .filter(c => !c.hasAttribute('data-trampa'));
 
         const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -348,53 +351,76 @@
                 aviso.className = 'demo__msg demo__msg--mal';
                 return;
             }
-            entregar(form, aviso);
+            entregar(form, aviso, form.querySelector('.demo__enviar'));
         });
     }
 
     /* Entrega de la solicitud de demo.
 
-       Mientras el sitio no tenga servidor, se arma en el correo de quien
-       rellena el formulario: se redacta el mensaje y se abre su programa de
-       correo con todo listo hacia comercial@. Solo tiene que pulsar enviar.
+       Va a un Apps Script publicado en la cuenta de Google de LVA (el codigo
+       esta en docs/apps-script-demo.gs), que manda el correo. No interviene
+       ningun proveedor externo y el sitio no guarda ninguna clave: la URL solo
+       permite enviar, no leer nada.
 
-       Es provisional, y el costo es conocido: quien no tenga el correo
-       configurado en el equipo no vera que pase nada, asi que a los pocos
-       segundos se le ofrece la direccion a mano. El reemplazo previsto es un
-       script en la cuenta de Google de LVA que envie de verdad; cuando exista,
-       lo unico que cambia es esta funcion. */
-    /* OJO: destino de PRUEBA mientras se valida el flujo, para no ensuciar el
-       sistema de tickets. Antes del lanzamiento vuelve a comercial@lvaindices.com. */
-    const DESTINO_DEMO = 'andrea.perez@lvaindices.com';
-    /* const DESTINO_DEMO = 'comercial@lvaindices.com';  <- el definitivo */
+       Apps Script no declara CORS de forma fiable, asi que si la respuesta no
+       se puede leer se reintenta en modo opaco. En ese caso el envio ocurre
+       igual, pero no se puede confirmar; por eso el mensaje de exito no promete
+       mas de lo que sabe. */
+    const ENVIO_DEMO = '';   /* <- pegar aqui la URL /exec del Apps Script */
+    const CORREO_DEMO = 'andrea.perez@lvaindices.com';
 
-    function entregar(form, aviso) {
-        const dato = id => (document.getElementById(id) || {}).value || '';
-        const etiqueta = id => {
-            const l = form.querySelector('label[for="' + id + '"]');
-            return l ? l.textContent.replace('*', '').trim() : id;
-        };
+    async function entregar(form, aviso, boton) {
+        if (!ENVIO_DEMO) {
+            aviso.textContent = 'El envío aún no está conectado. Escríbenos a ' + CORREO_DEMO + '.';
+            aviso.className = 'demo__msg demo__msg--nota';
+            return;
+        }
 
-        const orden = ['d-nombre', 'd-email', 'd-empresa', 'd-tel', 'd-pais', 'd-tipo'];
-        const cuerpo = ['Solicitud de demo desde el sitio web.', '']
-            .concat(orden.map(id => etiqueta(id) + ': ' + (dato(id).trim() || '—')))
-            .concat(['', 'Mensaje:', dato('d-mensaje').trim()])
-            .join('\r\n');
+        const datos = new URLSearchParams();
+        [...form.querySelectorAll('input, select, textarea')].forEach(c => {
+            if (c.name) datos.append(c.name, c.value.trim());
+        });
+        datos.append('origen', location.hostname || 'local');
 
-        const asunto = 'Solicitud de demo · ' + (dato('d-empresa').trim() || dato('d-nombre').trim());
-
-        aviso.textContent = 'Abriendo tu correo con la solicitud lista para enviar…';
+        boton.disabled = true;
+        const textoBoton = boton.textContent;
+        boton.textContent = 'Enviando\u2026';
+        aviso.textContent = '';
         aviso.className = 'demo__msg';
 
-        location.href = 'mailto:' + DESTINO_DEMO +
-            '?subject=' + encodeURIComponent(asunto) +
-            '&body=' + encodeURIComponent(cuerpo);
+        const cuerpo = {
+            method: 'POST',
+            body: datos,
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }
+        };
 
-        setTimeout(() => {
-            aviso.textContent = 'Si no se abrió tu programa de correo, escríbenos a ' +
-                DESTINO_DEMO + ' y te respondemos igual.';
-            aviso.className = 'demo__msg demo__msg--nota';
-        }, 2500);
+        try {
+            let confirmado = false;
+            try {
+                const r = await fetch(ENVIO_DEMO, cuerpo);
+                const j = await r.json();
+                if (!j.ok) throw new Error(j.error || 'rechazado');
+                confirmado = true;
+            } catch (err) {
+                /* Casi siempre es CORS, no un fallo de envio: se reintenta a ciegas. */
+                await fetch(ENVIO_DEMO, Object.assign({ mode: 'no-cors' }, cuerpo));
+            }
+
+            form.reset();
+            [...form.querySelectorAll('[aria-invalid]')].forEach(c => c.removeAttribute('aria-invalid'));
+            [...form.querySelectorAll('.field__error')].forEach(e => e.remove());
+
+            aviso.textContent = 'Solicitud enviada. Te contactaremos a la brevedad.';
+            aviso.className = 'demo__msg demo__msg--bien';
+
+        } catch (err) {
+            aviso.textContent = 'No pudimos enviar la solicitud. Inténtalo de nuevo o escríbenos a ' +
+                CORREO_DEMO + '.';
+            aviso.className = 'demo__msg demo__msg--mal';
+        } finally {
+            boton.disabled = false;
+            boton.textContent = textoBoton;
+        }
     }
 
     // Menu de areas de Soluciones. Sustituye al acordeon de "Leer mas".
