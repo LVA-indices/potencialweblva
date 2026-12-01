@@ -779,7 +779,9 @@ button:focus-visible,
   text-align: justify;
   text-align-last: left;
   text-justify: inter-word;
-  hyphens: none;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 8 4 3;
 }
 
 
@@ -805,7 +807,12 @@ button:focus-visible,
    --------------------------------------------------------------------------- */
 .awards {
   background: var(--v5-navy-mid);
-  padding: clamp(56px, 6.4vw, 88px) var(--v5-pad-content) clamp(60px, 6.8vw, 96px);
+  /* El aire crece con el ALTO de la ventana, no con el ancho: el bloque es un
+     cambio de fondo y necesita respirar por arriba y por abajo, y en una
+     pantalla alta ese respiro puede ser mayor sin que nada se descoloque.
+     Con 6.4vw el margen era el mismo en una pantalla baja que en una alta, y
+     el título quedaba pegado al borde del navy. */
+  padding: clamp(88px, 11vh, 152px) var(--v5-pad-content) clamp(96px, 12vh, 164px);
 }
 
 .awards .eyebrow { color: var(--v5-teal-navy); }
@@ -894,15 +901,18 @@ button:focus-visible,
   font-size: var(--txt-cuerpo);
   line-height: var(--lh-cuerpo);
   color: var(--v5-on-dark-dim);
-  /* Justificado NO: en una columna de 44 caracteres y sin partir palabras, el
-     navegador estira los espacios hasta abrir ríos blancos verticales — se veía
-     «La   referencia   que   asesores,». Alineado a la izquierda, el borde
-     derecho queda irregular pero el gris del texto es parejo. */
-  text-align: left;
+  /* Justificado CON partición de palabras. Sin partir, el navegador estira los
+     espacios hasta abrir ríos blancos — se veía «La   referencia   que
+     asesores,»; sin justificar, el borde derecho quedaba desordenado. La
+     partición resuelve las dos cosas: borde recto y espacios parejos.
+     Comprobado que el navegador parte bien en español con lang="es". */
+  text-align: justify;
   text-align-last: left;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  /* Solo palabras largas, y nunca dejando una o dos letras sueltas. */
+  hyphenate-limit-chars: 8 4 3;
   text-justify: inter-word;
-  hyphens: none;
-  -webkit-hyphens: none;
   orphans: 2;
   widows: 2;
   overflow-wrap: break-word;
@@ -952,7 +962,9 @@ button:focus-visible,
   text-align: justify;
   text-align-last: left;
   text-justify: inter-word;
-  hyphens: none;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 8 4 3;
 }
 
 .about__story p + p { color: var(--v5-on-dark-dim); }
@@ -1903,8 +1915,11 @@ button:focus-visible,
    arriba y abajo, que es lo primero que sobra cuando falta alto. El umbral
    es 860 a propósito: a 900 —la pantalla de referencia— no cambia nada. */
 @media (max-height: 860px) {
-  .solutions,
-  .awards { padding-block: clamp(16px, 3vh, 48px); }
+  /* Menos aire, no ninguno: con 3vh quedaban 24px en una ventana de 800 y el
+     título se pegaba al borde del fondo. Soluciones sigue siendo la que más
+     aprieta —cinco fichas de texto—, así que conserva su propio recorte. */
+  .solutions { padding-block: clamp(16px, 3vh, 48px); }
+  .awards { padding-block: clamp(44px, 6.5vh, 80px); }
 }
 
 /* Aviso neutro del formulario de demo: la salida manual cuando el correo del

@@ -2570,11 +2570,19 @@ del ancho. Se resuelven con dos propiedades distintas: `balance` en los
 títulos, que reparte las líneas para que queden parecidas y sube la palabra
 suelta; `pretty` en los párrafos, que ajusta las últimas líneas.
 
-**El justificado abría ríos.** En `.award__body` —44 caracteres por línea y sin
-partir palabras— el navegador estiraba los espacios hasta dejar blancos
-verticales: «La   referencia   que   asesores,». Pasa a alineado a la
-izquierda. En Datos y Nosotros, con 64 caracteres, el justificado se mantiene:
-ahí sí funciona.
+**El justificado abría ríos, y la causa no era justificar: era justificar sin
+partir palabras.** Cuando el navegador no puede cortar, estira los espacios
+hasta dejar blancos verticales —«La   referencia   que   asesores,»—; cuando
+puede, el borde queda recto y los espacios parejos.
+
+El sitio tenía `hyphens: none` en los tres bloques justificados. Se comprobó
+primero que el navegador parte bien en español con `lang="es"` (una palabra
+larga en una caja estrecha: con partición se reparte en dos líneas, sin ella
+desborda) y se activó en los tres, con `hyphenate-limit-chars: 8 4 3` para que
+solo parta palabras largas y nunca deje una o dos letras sueltas.
+
+Quitar el justificado dejaba el borde derecho desordenado; partir palabras
+resuelve las dos cosas a la vez.
 
 **La bajada de Premios** pasa de 760 a 620px de ancho: 84 caracteres por línea
 quedaban muy por encima del rango cómodo, y al estrecharla desapareció además
@@ -2589,3 +2597,16 @@ CSS, para que sea lo que de verdad dice. `NCG 507` conserva sus mayúsculas.
 **Y el tamaño baja un 2%:** el 10% anterior dejaba la página con sensación de
 apretada. De paso, `--lh-compacto` sube de 1,5 a 1,55, porque con el cuerpo
 menor empezaba a cerrarse.
+
+
+### Premios respira con el alto de la pantalla
+
+El margen de Premios crecía con el ANCHO (`6.4vw`), así que era el mismo en una
+pantalla baja que en una alta y el título quedaba pegado al borde del navy.
+Ahora crece con el **alto**: `clamp(88px, 11vh, 152px)` arriba y
+`clamp(96px, 12vh, 164px)` abajo. A 900px de pantalla son 99 y 108; a 1080, 119
+y 130. Sigue cabiendo de una pantalla en ambas.
+
+En ventanas de menos de 860px el recorte se relaja: con `3vh` quedaban 24px y
+el título volvía a pegarse. Soluciones conserva el recorte fuerte, que es la
+que de verdad aprieta con sus cinco fichas.
