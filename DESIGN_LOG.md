@@ -2154,3 +2154,25 @@ cuerpo. Las secciones de alto calculado siguen cabiendo.
 **La lección:** el tamaño del cuerpo no se cambia solo. Cada vez que se mueva,
 hay que recorrer los pares título/texto — sobre todo los de tamaño fijo, que no
 acompañan al resto.
+
+### No se conecta el editor a GitHub: portabilidad primero
+
+Se evaluó que el editor publicara solo, hablando con la API de GitHub y
+guardando una credencial en el navegador. **Se descarta.** Sería código atado a
+un servicio concreto, con credenciales que gestionar, y habría que desmontarlo
+el día que el sitio se mude a servidor propio. Exactamente la muleta que no se
+quiere.
+
+El editor sigue generando **archivos del sitio**: el post, su imagen y el
+`blog.html` actualizado. Subirlos funciona igual en GitHub hoy que por FTP
+mañana. El método de subida cambia con el host; los archivos no.
+
+Una auditoría de portabilidad confirmó que el sitio ya se mueve casi con
+copiar y pegar: ningún dominio escrito en el código, todas las rutas
+relativas, sin estado guardado salvo el candado, y como únicas dependencias
+externas Google Fonts y el enlace a LinkedIn. Se corrigió la única ruta
+absoluta que quedaba (`/editor/` en el traspaso).
+
+Las tres muletas provisionales —candado, `robots.txt` y `ENVIO_DEMO` vacío—
+quedan listadas en `docs/migrar-el-sitio.md`, con qué hacer con cada una al
+lanzar. Ninguna es más de una línea.
