@@ -2486,3 +2486,34 @@ ningún desborde a 1440, 1280 ni en móvil. El mínimo de `--txt-entrada` bajó 
 
 **Lo que esto evita:** antes, añadir un tamaño era escribir un número. Ahora
 hay que elegir un paso — y si ninguno sirve, preguntarse por qué.
+
+### La escala sube un 10%, y el pie deja de ser letra chica
+
+Las proporciones convencían, pero el conjunto se leía pequeño para la pantalla:
+Andrea lo probó con el zoom al 110% y así lo encontró bien. Como ahora hay una
+escala con nombre, subirla es cambiar once líneas.
+
+| | antes | ahora |
+|---|---|---|
+| post | 30→54 | 33→59 |
+| portada | 28→48 | 31→53 |
+| sección | 24→34 | 26→37 |
+| cifra | 21→28 | 23→31 |
+| entrada | 17→24 | 19→26 |
+| subtítulo · artículo | 18 | 20 |
+| cuerpo | 16,5 | 18 |
+| control | 15,5 | 17 |
+| secundario | 13,5 | 15 |
+| etiqueta | 11 | 12 |
+
+**El pie seguía viéndose pequeño incluso al 110%, y no era cuestión de tamaño:
+era de clasificación.** Sus enlaces estaban en el paso «secundario», el de los
+metadatos, cuando son navegación. Pasan a cuerpo (18). Los encabezados de
+columna y el copyright se quedan donde estaban: esos sí son secundarios.
+
+**Lo que costó el aumento:** a 1440×900 —la pantalla de referencia— Soluciones
+y Premios siguen cabiendo, Premios con 16px de margen. En ventanas más bajas ya
+no, así que un `@media (max-height: 860px)` recorta el aire de ambas; el umbral
+es 860 y no 900 para que a 900 no cambie nada de lo ya aprobado. A 800 de alto
+Premios cabe y Soluciones no: con cinco fichas de texto, forzarlo más sería
+estrujarlo.

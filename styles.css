@@ -88,19 +88,19 @@
      nuevo, antes de añadirlo conviene preguntarse de cuál de estos ocho es
      en realidad.
      --------------------------------------------------------------------- */
-  --txt-post:       clamp(30px, 3.9vw, 54px);   /* titular del artículo: lo más grande del sitio */
-  --txt-portada:    clamp(28px, 3.4vw, 48px);   /* titular de página y hero */
-  --txt-seccion:    clamp(24px, 2.5vw, 34px);   /* títulos de sección */
-  --txt-cifra:      clamp(21px, 2vw, 28px);     /* números destacados */
-  --txt-entrada:    clamp(17px, 1.9vw, 24px);   /* intros, títulos de tarjeta; el mínimo
+  --txt-post:       clamp(33px, 4.3vw, 59px);   /* titular del artículo: lo más grande del sitio */
+  --txt-portada:    clamp(31px, 3.7vw, 53px);   /* titular de página y hero */
+  --txt-seccion:    clamp(26px, 2.75vw, 37px);   /* títulos de sección */
+  --txt-cifra:      clamp(23px, 2.2vw, 31px);     /* números destacados */
+  --txt-entrada:    clamp(19px, 2.1vw, 26px);   /* intros, títulos de tarjeta; el mínimo
                                                    baja a 17 porque en móvil, con el titular
                                                    en 28, a 19 competía con él */
-  --txt-subtitulo:  18px;                       /* títulos de bloque */
-  --txt-cuerpo:     16.5px;                     /* todo el texto de lectura */
-  --txt-secundario: 13.5px;                     /* metadatos, pies, avisos */
-  --txt-etiqueta:   11px;                       /* mayúsculas con espaciado */
-  --txt-control:    15.5px;                     /* menú, botones y campos */
-  --txt-articulo:   18px;                       /* cuerpo del artículo: lectura larga,
+  --txt-subtitulo:  20px;                       /* títulos de bloque */
+  --txt-cuerpo:     18px;                     /* todo el texto de lectura */
+  --txt-secundario: 15px;                     /* metadatos, pies, avisos */
+  --txt-etiqueta:   12px;                       /* mayúsculas con espaciado */
+  --txt-control:    17px;                     /* menú, botones y campos */
+  --txt-articulo:   20px;                       /* cuerpo del artículo: lectura larga,
                                                    merece más que el texto de la portada */
 
   /* Alto del mini-título más el margen que lo separa del titular. Con esto la
@@ -1015,8 +1015,11 @@ button:focus-visible,
 .footer__logo { height: 30px; width: auto; display: block; align-self: flex-start; }
 .footer__h { font-size: var(--txt-etiqueta); font-weight: 500; letter-spacing: 0.17em; color: var(--v5-on-dark-faint); }
 .footer__items { margin-top: 18px; display: flex; flex-direction: column; gap: 11px; }
+/* Los enlaces del pie son navegación, no metadatos: estaban en el paso
+   «secundario» y por eso el pie entero se leía pequeño para la pantalla.
+   Con el tamaño de cuerpo recuperan el peso que les toca. */
 .footer__items a,
-.footer__items span { font-size: var(--txt-secundario); color: var(--v5-on-dark-nav); }
+.footer__items span { font-size: var(--txt-cuerpo); color: var(--v5-on-dark-nav); }
 
 .footer__bottom {
   margin-top: clamp(48px, 5.4vw, 76px);
@@ -1787,6 +1790,15 @@ button:focus-visible,
    --------------------------------------------------------------------------- */
 @media (max-height: 900px) {
   .solutions { padding-block: clamp(20px, 4vh, 72px); }
+}
+
+/* Ventanas más bajas que un portátil de 900: con la tipografía un 10% mayor,
+   Soluciones y Premios ya no caben de una pantalla. Se recorta el aire de
+   arriba y abajo, que es lo primero que sobra cuando falta alto. El umbral
+   es 860 a propósito: a 900 —la pantalla de referencia— no cambia nada. */
+@media (max-height: 860px) {
+  .solutions,
+  .awards { padding-block: clamp(16px, 3vh, 48px); }
 }
 
 /* Aviso neutro del formulario de demo: la salida manual cuando el correo del
