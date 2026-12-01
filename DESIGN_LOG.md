@@ -2615,7 +2615,7 @@ que de verdad aprieta con sus cinco fichas.
 
 «Tu equipo comercial con toda la información» caía en tres líneas mientras el
 resto de la fila estaba en dos. Se midieron varias alternativas en la columna
-real —212px— y queda **«Tu equipo comercial, con todo a mano»**: conserva el
+real —212px— y queda **«Tu equipo comercial, con todo a la mano»**: conserva el
 arranque del original, cae en dos líneas y conecta con su propio texto, que
 remata «Deja de saltar entre sistemas».
 

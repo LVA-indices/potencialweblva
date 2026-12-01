@@ -103,7 +103,7 @@
           ],
           [
             "PLATAFORMA INTEGRAL",
-            "Tu equipo comercial, con todo a mano",
+            "Tu equipo comercial, con todo a la mano",
             "Datos de mercado, análisis y contenido comercial centralizados. Deja de saltar entre sistemas."
           ],
           [
