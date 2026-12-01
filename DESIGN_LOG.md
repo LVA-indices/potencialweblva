@@ -2377,3 +2377,14 @@ Ahora son verde y rojo sólidos y vivos, con el punto en un tono claro.
 Y el script de sincronizar tenía un fallo tonto: para recuperar `admin/` buscaba
 el último commit que lo tocó, que es **justamente el que lo borró**. Hay que ir
 al anterior.
+
+### El menú del sitio no se ve al escribir
+
+Dentro del editor, el menú del sitio ocupaba una franja entera sin aportar
+nada: desde ahí no se navega, y la mitad de sus enlaces sacarían del editor con
+el post a medias.
+
+Se oculta solo para escribir. **El post publicado lo lleva igual**, porque la
+regla vive en el `<style>` del editor y el exportador borra todos los `<style>`
+al generar el archivo — comprobado en el HTML resultante: menú completo, cero
+estilos del editor.

@@ -14,10 +14,13 @@
 <style>
 /* Todo lo de este bloque es del editor y desaparece al exportar. */
 body { padding-top: 54px; }
-/* La barra del sitio también es fija desde que el header quedó sticky: si no
-   se baja, se monta encima de la del editor. Estos 54px son el alto de .adm.
-   Esta regla no viaja al post: el exportador borra todos los <style>. */
-.nav { top: 54px; }
+/* El menú del sitio no se usa desde aquí: quita espacio y la mitad de sus
+   enlaces sacarían del editor con el post a medias. Se oculta solo para
+   escribir — el post publicado lo lleva igual, porque esta regla no viaja:
+   el exportador borra todos los <style>. */
+.nav { display: none; }
+/* Sin el menú, la cabecera del post empieza demasiado arriba. */
+.post__cabecera, .post { padding-top: clamp(28px, 4vw, 56px); }
 
 .adm{position:fixed;top:0;left:0;right:0;z-index:200;height:54px;display:flex;
      align-items:center;gap:10px;padding:0 16px;background:#08131F;
@@ -329,6 +332,6 @@ body { padding-top: 54px; }
 <script src="../assets/brand/field.js?v=5"></script>
 <script src="publicar.js?v=1"></script>
 <script src="zip.js?v=1"></script>
-<script src="editor.js?v=16"></script>
+<script src="editor.js?v=17"></script>
 </body>
 </html>
