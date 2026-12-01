@@ -2541,3 +2541,51 @@ de área. Se reserva de antemano con un pseudo-elemento invisible en negrita
   lados** y el principio queda inalcanzable: la tira empezaba cortada por
   «RIESGO» y no había forma de ver «Distribución». `safe center` alinea al
   inicio cuando no cabe.
+
+### Interlineado, viudas y el ajuste fino del tamaño
+
+**El interlineado tenía el mismo problema que los tamaños:** 21 valores
+distintos, de 1,14 a 1,8, puestos uno a uno. Los títulos de las fichas iban a
+**1,65** —interlineado de párrafo— en columnas de 21 caracteres, y se
+deshacían en líneas sueltas; era lo que saltaba a la vista.
+
+Ahora son seis pasos, elegidos por el **ancho real de la columna**, que es lo
+que manda: cuanto más larga la línea, más aire necesita el ojo para encontrar
+el principio de la siguiente.
+
+| | | para |
+|---|---|---|
+| `--lh-titular` | 1,18 | titulares grandes |
+| `--lh-seccion` | 1,28 | títulos de sección |
+| `--lh-subtitulo` | 1,32 | títulos de bloque y de tarjeta |
+| `--lh-compacto` | 1,55 | columna estrecha, hasta ~35 caracteres |
+| `--lh-cuerpo` | 1,6 | columna media, 35–70 |
+| `--lh-lectura` | 1,7 | el artículo del blog |
+
+Ningún `line-height` suelto queda en el archivo.
+
+**Las viudas.** Se midieron, no se buscaron a ojo: contando las líneas reales
+de cada bloque y mirando cuánto ocupa la última. Había tres por debajo del 30%
+del ancho. Se resuelven con dos propiedades distintas: `balance` en los
+títulos, que reparte las líneas para que queden parecidas y sube la palabra
+suelta; `pretty` en los párrafos, que ajusta las últimas líneas.
+
+**El justificado abría ríos.** En `.award__body` —44 caracteres por línea y sin
+partir palabras— el navegador estiraba los espacios hasta dejar blancos
+verticales: «La   referencia   que   asesores,». Pasa a alineado a la
+izquierda. En Datos y Nosotros, con 64 caracteres, el justificado se mantiene:
+ahí sí funciona.
+
+**La bajada de Premios** pasa de 760 a 620px de ancho: 84 caracteres por línea
+quedaban muy por encima del rango cómodo, y al estrecharla desapareció además
+la línea final con una sola palabra.
+
+**Las etiquetas de ficha se confundían con las pestañas:** mayúsculas,
+espaciadas y del mismo tamaño, a pocos centímetros. Las pestañas se quedan en
+mayúsculas —son navegación— y las etiquetas pasan a minúsculas con inicial, sin
+apenas espaciado: contexto, no recorrido. Se cambió el texto en el HTML, no por
+CSS, para que sea lo que de verdad dice. `NCG 507` conserva sus mayúsculas.
+
+**Y el tamaño baja un 2%:** el 10% anterior dejaba la página con sensación de
+apretada. De paso, `--lh-compacto` sube de 1,5 a 1,55, porque con el cuerpo
+menor empezaba a cerrarse.

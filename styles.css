@@ -88,20 +88,38 @@
      nuevo, antes de añadirlo conviene preguntarse de cuál de estos ocho es
      en realidad.
      --------------------------------------------------------------------- */
-  --txt-post:       clamp(33px, 4.3vw, 59px);   /* titular del artículo: lo más grande del sitio */
-  --txt-portada:    clamp(31px, 3.7vw, 53px);   /* titular de página y hero */
-  --txt-seccion:    clamp(26px, 2.75vw, 37px);   /* títulos de sección */
-  --txt-cifra:      clamp(23px, 2.2vw, 31px);     /* números destacados */
-  --txt-entrada:    clamp(19px, 2.1vw, 26px);   /* intros, títulos de tarjeta; el mínimo
+  --txt-post:       clamp(32px, 4.2vw, 58px);   /* titular del artículo: lo más grande del sitio */
+  --txt-portada:    clamp(30px, 3.6vw, 52px);   /* titular de página y hero */
+  --txt-seccion:    clamp(25px, 2.7vw, 36px);   /* títulos de sección */
+  --txt-cifra:      clamp(22px, 2.15vw, 30px);     /* números destacados */
+  --txt-entrada:    clamp(18px, 2.05vw, 25px);   /* intros, títulos de tarjeta; el mínimo
                                                    baja a 17 porque en móvil, con el titular
                                                    en 28, a 19 competía con él */
-  --txt-subtitulo:  20px;                       /* títulos de bloque */
-  --txt-cuerpo:     18px;                     /* todo el texto de lectura */
-  --txt-secundario: 15px;                     /* metadatos, pies, avisos */
-  --txt-etiqueta:   12px;                       /* mayúsculas con espaciado */
-  --txt-control:    17px;                     /* menú, botones y campos */
-  --txt-articulo:   20px;                       /* cuerpo del artículo: lectura larga,
+  --txt-subtitulo:  19.5px;                       /* títulos de bloque */
+  --txt-cuerpo:     17.5px;                     /* todo el texto de lectura */
+  --txt-secundario: 14.5px;                     /* metadatos, pies, avisos */
+  --txt-etiqueta:   11.5px;                       /* mayúsculas con espaciado */
+  --txt-control:    16.5px;                     /* menú, botones y campos */
+  --txt-articulo:   19.5px;                       /* cuerpo del artículo: lectura larga,
                                                    merece más que el texto de la portada */
+
+  /* ---------------------------------------------------------------------
+     Interlineado
+
+     Había 21 valores distintos, de 1,14 a 1,8, repartidos sin criterio: los
+     títulos de las fichas iban a 1,65 —interlineado de párrafo— en columnas
+     de 21 caracteres, y se deshacían en líneas sueltas.
+
+     La regla es el ancho de la línea: cuanto más larga, más aire necesita
+     para que el ojo encuentre el principio de la siguiente. Una columna
+     estrecha con mucho interlineado se desarma.
+     --------------------------------------------------------------------- */
+  --lh-titular:   1.18;   /* titulares grandes */
+  --lh-seccion:   1.28;   /* títulos de sección */
+  --lh-subtitulo: 1.32;   /* títulos de bloque y de tarjeta */
+  --lh-compacto:  1.55;    /* columna estrecha, hasta unos 35 caracteres */
+  --lh-cuerpo:    1.6;    /* columna media, 35–70 */
+  --lh-lectura:   1.7;    /* el artículo del blog: lectura larga y seguida */
 
   /* Alto del mini-título más el margen que lo separa del titular. Con esto la
      columna derecha de Datos y Nosotros arranca a la altura del titular y no
@@ -141,6 +159,44 @@ a:hover { color: var(--v5-teal-light); }
 /* Los enlaces que ya son turquesa en reposo viran al claro, no a sí mismos. */
 .nav__access:hover,
 .footer__bottom a:hover { color: #F4EFE6; }
+
+/* ---------------------------------------------------------------------------
+   Cómo se reparten las líneas
+
+   Dos problemas distintos, dos herramientas:
+
+   · Los títulos cortos partían mal — «Conocemos tu industria por / dentro»,
+     con una palabra sola abajo. `balance` reparte las líneas para que queden
+     parecidas, y esa palabra suelta sube.
+
+   · Los párrafos terminaban con una palabra sola en la última línea, la viuda
+     clásica: «imparcialidad.» en un renglón para ella sola. `pretty` ajusta
+     las últimas líneas para evitarlo.
+
+   Son dos propiedades distintas a propósito: `balance` sobre un párrafo largo
+   es costoso y el navegador lo ignora a partir de unas pocas líneas.
+   Donde no estén soportadas no pasa nada: el texto se reparte como siempre.
+   --------------------------------------------------------------------------- */
+h1, h2, h3,
+.product__title,
+.step__title,
+.award__claim,
+.how__cta-title,
+.entrada__titulo,
+.panel__promise,
+.gracias__titulo {
+  text-wrap: balance;
+}
+
+p,
+.product__body,
+.step__body,
+.award__body,
+.how__cta-text,
+.entrada__bajada,
+.post__texto li {
+  text-wrap: pretty;
+}
 
 img { max-width: 100%; }
 
@@ -324,7 +380,7 @@ button:focus-visible,
   /* Un punto por debajo del prototipo (era clamp(30,3.7vw,54)) */
   font-size: var(--txt-portada);
   font-weight: 600;
-  line-height: 1.22;
+  line-height: var(--lh-titular);
   letter-spacing: -0.014em;
   color: var(--v5-on-dark);
   text-wrap: balance;
@@ -334,7 +390,7 @@ button:focus-visible,
   margin: clamp(26px, 3.2vw, 46px) auto 0;
   max-width: 740px;
   font-size: var(--txt-entrada);
-  line-height: 1.72;
+  line-height: var(--lh-cuerpo);
   color: var(--v5-on-dark-body);
   text-wrap: balance;
 }
@@ -361,7 +417,7 @@ button:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
-.kpi__l { margin-top: 12px; font-size: var(--txt-secundario); line-height: 1.5; color: var(--v5-on-dark-soft); }
+.kpi__l { margin-top: 12px; font-size: var(--txt-secundario); line-height: var(--lh-compacto); color: var(--v5-on-dark-soft); }
 
 /* ---------------------------------------------------------------------------
    Soluciones
@@ -381,7 +437,7 @@ button:focus-visible,
 
 .eyebrow {
   font-size: var(--txt-etiqueta);
-  line-height: 1.2;          /* 13.2px — lo usa --v5-head-offset */
+  line-height: var(--lh-titular);          /* 13.2px — lo usa --v5-head-offset */
   font-weight: 500;
   letter-spacing: 0.2em;
   color: var(--v5-teal-deep);
@@ -396,7 +452,7 @@ button:focus-visible,
   text-wrap: nowrap;
   font-size: var(--txt-seccion);
   font-weight: 600;
-  line-height: 1.28;
+  line-height: var(--lh-seccion);
   letter-spacing: -0.014em;
   color: var(--v5-on-light);
 }
@@ -512,7 +568,7 @@ button:focus-visible,
   margin-top: 0;
   font-size: var(--txt-entrada);
   font-weight: 600;
-  line-height: 1.28;
+  line-height: var(--lh-seccion);
   letter-spacing: -0.012em;
   color: var(--v5-on-light);
 }
@@ -533,7 +589,7 @@ button:focus-visible,
   max-width: 46ch;
   font-size: var(--txt-entrada);
   font-weight: 500;
-  line-height: 1.45;
+  line-height: var(--lh-subtitulo);
   letter-spacing: -0.012em;
   color: var(--v5-on-light);
 }
@@ -602,7 +658,17 @@ button:focus-visible,
    de la sección es la del menú de áreas. Cuatro más encima competían con ella. */
 /* En turquesa y no en gris: eran 19 etiquetas apagadas y la sección se veía
    plana. Con el color de marca aparecen como acento repetido. */
-.product__tag { font-size: var(--txt-etiqueta); font-weight: 500; letter-spacing: 0.15em; color: var(--v5-teal-deep); }
+/* La etiqueta de cada ficha se confundía con las pestañas de navegación:
+   mayúsculas, espaciadas y del mismo tamaño, a pocos centímetros. Las pestañas
+   se quedan en mayúsculas —son navegación— y la etiqueta baja a minúsculas con
+   inicial, sin apenas espaciado: contexto, no recorrido. */
+.product__tag {
+  font-size: var(--txt-secundario);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: var(--lh-compacto);
+  color: var(--v5-teal-deep);
+}
 .product__title {
   /* 13px y no 7: el título comparte cuerpo e interlínea con el párrafo, así
      que sin aire propio los tres bloques se leían como uno solo. */
@@ -612,12 +678,12 @@ button:focus-visible,
   /* Misma interlínea que el párrafo: al mismo cuerpo, un 1.36 contra el 1.65
      del texto hacía que el título se leyera más pequeño de lo que es. La
      jerarquía la marca la negrita, no el tamaño. */
-  line-height: 1.65;
+  line-height: var(--lh-subtitulo);
   color: var(--v5-on-light);
   /* Reparte las dos líneas en vez de dejar una palabra suelta abajo. */
   text-wrap: balance;
 }
-.product__body { margin-top: 14px; font-size: var(--txt-cuerpo); line-height: 1.65; color: var(--v5-on-light-body); }
+.product__body { margin-top: 14px; font-size: var(--txt-cuerpo); line-height: var(--lh-compacto); color: var(--v5-on-light-body); }
 
 .reports { padding-top: 14px; border-top: 1px solid var(--v5-rule-light); }
 /* Lista, no píldoras: no llevan a ninguna parte, así que no deben parecer
@@ -637,7 +703,7 @@ button:focus-visible,
   position: relative;
   padding: 9px 0 9px 34px;
   font-size: var(--txt-cuerpo);
-  line-height: 1.5;
+  line-height: var(--lh-compacto);
   color: var(--v5-on-light-body);
   border-bottom: 1px solid rgba(11, 30, 47, 0.07);
 }
@@ -650,7 +716,7 @@ button:focus-visible,
   font-size: var(--txt-etiqueta);
   font-weight: 600;
   letter-spacing: 0.06em;
-  line-height: 1.45;
+  line-height: var(--lh-compacto);
   color: var(--v5-teal-deep);
   font-variant-numeric: tabular-nums;
 }
@@ -700,7 +766,7 @@ button:focus-visible,
   margin: clamp(22px, 2.4vw, 32px) 0 0;
   font-size: var(--txt-seccion);
   font-weight: 600;
-  line-height: 1.32;
+  line-height: var(--lh-seccion);
   letter-spacing: -0.014em;
   color: var(--v5-on-light);
 }
@@ -708,7 +774,7 @@ button:focus-visible,
 .data__lead {
   margin: 22px 0 0;
   font-size: var(--txt-cuerpo);
-  line-height: 1.78;
+  line-height: var(--lh-cuerpo);
   color: var(--v5-on-light-alt);
   text-align: justify;
   text-align-last: left;
@@ -732,7 +798,7 @@ button:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
-.fact__l { margin-top: 8px; font-size: var(--txt-secundario); line-height: 1.5; color: var(--v5-on-light-alt); }
+.fact__l { margin-top: 8px; font-size: var(--txt-secundario); line-height: var(--lh-compacto); color: var(--v5-on-light-alt); }
 
 /* ---------------------------------------------------------------------------
    Premios
@@ -750,17 +816,19 @@ button:focus-visible,
   text-align: center;
   font-size: var(--txt-seccion);
   font-weight: 600;
-  line-height: 1.28;
+  line-height: var(--lh-seccion);
   letter-spacing: -0.014em;
   color: var(--v5-on-dark);
 }
 
 .awards__lead {
   margin: 26px auto 0;
-  max-width: 760px;
+  /* 760px daban 84 caracteres por línea; el rango cómodo acaba sobre 70.
+     Al estrecharla también desaparece la línea final con una sola palabra. */
+  max-width: 620px;
   text-align: center;
   font-size: var(--txt-cuerpo);
-  line-height: 1.75;
+  line-height: var(--lh-cuerpo);
   color: var(--v5-on-dark-muted);
 }
 
@@ -816,7 +884,7 @@ button:focus-visible,
   margin-bottom: 12px;
   font-size: var(--txt-subtitulo);
   font-weight: 600;
-  line-height: 1.6;
+  line-height: var(--lh-subtitulo);
   color: var(--v5-on-dark);
 }
 
@@ -824,9 +892,13 @@ button:focus-visible,
   max-width: none;
   margin-bottom: 20px;
   font-size: var(--txt-cuerpo);
-  line-height: 1.72;
+  line-height: var(--lh-cuerpo);
   color: var(--v5-on-dark-dim);
-  text-align: justify;
+  /* Justificado NO: en una columna de 44 caracteres y sin partir palabras, el
+     navegador estira los espacios hasta abrir ríos blancos verticales — se veía
+     «La   referencia   que   asesores,». Alineado a la izquierda, el borde
+     derecho queda irregular pero el gris del texto es parejo. */
+  text-align: left;
   text-align-last: left;
   text-justify: inter-word;
   hyphens: none;
@@ -847,7 +919,7 @@ button:focus-visible,
 }
 
 .award__stats .n { font-size: var(--txt-cifra); font-weight: 600; color: var(--v5-on-dark); font-variant-numeric: tabular-nums; }
-.award__stats .l { margin-top: 6px; font-size: var(--txt-secundario); line-height: 1.4; color: var(--v5-on-dark-dim); }
+.award__stats .l { margin-top: 6px; font-size: var(--txt-secundario); line-height: var(--lh-compacto); color: var(--v5-on-dark-dim); }
 
 .about { background: var(--v5-navy); padding: clamp(64px, 7.4vw, 104px) var(--v5-pad-content) clamp(64px, 6.8vw, 96px); }
 
@@ -866,7 +938,7 @@ button:focus-visible,
   margin: clamp(22px, 2.4vw, 32px) 0 0;
   font-size: var(--txt-seccion);
   font-weight: 600;
-  line-height: 1.32;
+  line-height: var(--lh-seccion);
   letter-spacing: -0.014em;
   color: var(--v5-on-dark);
 }
@@ -875,7 +947,7 @@ button:focus-visible,
 
 .about__story p {
   font-size: var(--txt-cuerpo);
-  line-height: 1.8;
+  line-height: var(--lh-cuerpo);
   color: var(--v5-on-dark-muted);
   text-align: justify;
   text-align-last: left;
@@ -901,7 +973,7 @@ button:focus-visible,
 
 .pillar { padding-top: 16px; border-top: 1px solid var(--v5-rule-dark); }
 .pillar__k { font-size: var(--txt-cuerpo); font-weight: 700; letter-spacing: -0.008em; color: var(--v5-teal-soft); }
-.pillar__v { margin-top: 9px; font-size: var(--txt-secundario); line-height: 1.6; color: var(--v5-on-dark-dim); }
+.pillar__v { margin-top: 9px; font-size: var(--txt-secundario); line-height: var(--lh-compacto); color: var(--v5-on-dark-dim); }
 
 /* Cuarta columna: la única con caja. Es el cierre del arco de la sección
    —cómo empiezas— y por eso se destaca del resto, que va sin marco. Lavado
@@ -920,14 +992,14 @@ button:focus-visible,
 .how__cta-title {
   font-size: var(--txt-subtitulo);
   font-weight: 600;
-  line-height: 1.36;
+  line-height: var(--lh-subtitulo);
   color: var(--v5-on-dark);
 }
 
 .how__cta-text {
   margin-top: 10px;
   font-size: var(--txt-cuerpo);
-  line-height: 1.6;
+  line-height: var(--lh-compacto);
   color: var(--v5-on-dark-soft);
   text-wrap: pretty;
 }
@@ -965,7 +1037,7 @@ button:focus-visible,
   text-align: center;
   font-size: var(--txt-seccion);
   font-weight: 600;
-  line-height: 1.28;
+  line-height: var(--lh-seccion);
   letter-spacing: -0.014em;
   color: var(--v5-on-dark);
 }
@@ -1029,11 +1101,11 @@ button:focus-visible,
 .step__title {
   font-size: var(--txt-subtitulo);
   font-weight: 600;
-  line-height: 1.36;
+  line-height: var(--lh-subtitulo);
   color: var(--v5-on-dark);
 }
 
-.step__body { margin-top: 10px; font-size: var(--txt-cuerpo); line-height: 1.7; color: var(--v5-on-dark-dim); }
+.step__body { margin-top: 10px; font-size: var(--txt-cuerpo); line-height: var(--lh-compacto); color: var(--v5-on-dark-dim); }
 
 /* ---------------------------------------------------------------------------
    Footer
@@ -1228,7 +1300,7 @@ button:focus-visible,
   margin: 0;
   font-size: var(--txt-portada);
   font-weight: 600;
-  line-height: 1.18;
+  line-height: var(--lh-titular);
   letter-spacing: -0.014em;
   color: var(--v5-on-dark);
 }
@@ -1236,7 +1308,7 @@ button:focus-visible,
 .access__lead {
   margin: 12px 0 0;
   font-size: var(--txt-cuerpo);
-  line-height: 1.6;
+  line-height: var(--lh-cuerpo);
   color: var(--v5-on-dark-dim);
 }
 
@@ -1332,7 +1404,7 @@ button:focus-visible,
   margin: 14px 0 0;
   min-height: 1.2em;
   font-size: var(--txt-secundario);
-  line-height: 1.5;
+  line-height: var(--lh-compacto);
   color: var(--v5-teal-light);
 }
 
@@ -1340,7 +1412,7 @@ button:focus-visible,
   margin: clamp(20px, 2.2vw, 26px) 0 0;
   text-align: center;
   font-size: var(--txt-secundario);
-  line-height: 1.6;
+  line-height: var(--lh-compacto);
   color: var(--v5-on-dark-faint);
 }
 
@@ -1374,7 +1446,7 @@ button:focus-visible,
   margin: clamp(14px, 1.6vw, 20px) 0 0;
   font-size: var(--txt-portada);
   font-weight: 600;
-  line-height: 1.16;
+  line-height: var(--lh-titular);
   letter-spacing: -0.018em;
   color: var(--v5-on-dark);
   text-wrap: balance;
@@ -1384,7 +1456,7 @@ button:focus-visible,
   margin: 18px 0 0;
   max-width: 44ch;
   font-size: var(--txt-cuerpo);
-  line-height: 1.7;
+  line-height: var(--lh-cuerpo);
   color: var(--v5-on-dark-dim);
 }
 
@@ -1401,7 +1473,7 @@ button:focus-visible,
   position: relative;
   padding-left: 24px;
   font-size: var(--txt-cuerpo);
-  line-height: 1.6;
+  line-height: var(--lh-compacto);
   color: var(--v5-on-dark-muted);
 }
 
@@ -1421,7 +1493,7 @@ button:focus-visible,
   padding-top: clamp(22px, 2.4vw, 28px);
   border-top: 1px solid var(--v5-rule-dark);
   font-size: var(--txt-secundario);
-  line-height: 1.6;
+  line-height: var(--lh-compacto);
 }
 
 .demo__contacto span { display: block; color: var(--v5-on-dark-faint); }
@@ -1475,7 +1547,7 @@ button:focus-visible,
 .field__error {
   margin: 7px 0 0;
   font-size: var(--txt-secundario);
-  line-height: 1.45;
+  line-height: var(--lh-compacto);
   color: #FFB4A8;
 }
 
@@ -1491,7 +1563,7 @@ button:focus-visible,
   margin: 14px 0 0;   /* también gana al ritmo: valor propio y explícito */
   min-height: 1.2em;
   font-size: var(--txt-secundario);
-  line-height: 1.5;
+  line-height: var(--lh-compacto);
   color: var(--v5-teal-light);
 }
 
@@ -1521,7 +1593,7 @@ button:focus-visible,
   max-width: 18ch;
   font-size: var(--txt-portada);
   font-weight: 600;
-  line-height: 1.16;
+  line-height: var(--lh-titular);
   letter-spacing: -0.018em;
   color: var(--v5-on-dark);
   text-wrap: balance;
@@ -1531,7 +1603,7 @@ button:focus-visible,
   margin: 16px auto 0;
   max-width: 46ch;
   font-size: var(--txt-subtitulo);
-  line-height: 1.65;
+  line-height: var(--lh-cuerpo);
   color: var(--v5-on-dark-dim);
 }
 
@@ -1581,7 +1653,7 @@ button:focus-visible,
   margin: 10px 0 0;
   font-size: var(--txt-entrada);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: var(--lh-subtitulo);
   letter-spacing: -0.012em;
   color: var(--v5-on-light);
   text-wrap: balance;
@@ -1590,7 +1662,7 @@ button:focus-visible,
 .entrada__bajada {
   margin: 10px 0 0;
   font-size: var(--txt-cuerpo);
-  line-height: 1.65;
+  line-height: var(--lh-cuerpo);
   color: var(--v5-on-light-body);
 }
 
@@ -1632,7 +1704,7 @@ button:focus-visible,
   max-width: 19ch;
   font-size: var(--txt-post);
   font-weight: 600;
-  line-height: 1.14;
+  line-height: var(--lh-titular);
   letter-spacing: -0.018em;
   color: var(--v5-on-dark);
   text-wrap: balance;
@@ -1701,7 +1773,7 @@ button:focus-visible,
   max-width: 750px;
   margin: 0 auto;
   font-size: var(--txt-articulo);
-  line-height: 1.75;
+  line-height: var(--lh-lectura);
   color: var(--v5-on-light-alt);
 }
 
@@ -1712,7 +1784,7 @@ button:focus-visible,
   margin: 1.9em 0 0.5em;
   font-size: var(--txt-entrada);
   font-weight: 600;
-  line-height: 1.28;
+  line-height: var(--lh-seccion);
   letter-spacing: -0.012em;
   color: var(--v5-on-light);
 }
@@ -1721,7 +1793,7 @@ button:focus-visible,
   margin: 1.7em 0 0.4em;
   font-size: var(--txt-subtitulo);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: var(--lh-subtitulo);
   color: var(--v5-on-light);
 }
 
@@ -1738,7 +1810,7 @@ button:focus-visible,
   border-left: 2px solid var(--v5-teal);
   font-size: var(--txt-entrada);
   font-weight: 500;
-  line-height: 1.42;
+  line-height: var(--lh-lectura);
   letter-spacing: -0.01em;
   color: var(--v5-on-light);
 }
@@ -1749,7 +1821,7 @@ button:focus-visible,
 .post__texto figcaption {
   margin-top: 10px;
   font-size: var(--txt-secundario);
-  line-height: 1.5;
+  line-height: var(--lh-compacto);
   color: var(--v5-on-light-tag);
 }
 
@@ -1877,7 +1949,7 @@ button:focus-visible,
   margin: 0 auto;
   max-width: 34ch;
   font-size: var(--txt-cuerpo);
-  line-height: 1.6;
+  line-height: var(--lh-compacto);
   color: var(--v5-on-dark-soft);
 }
 
