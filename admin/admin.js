@@ -103,12 +103,12 @@
           ],
           [
             "PLATAFORMA INTEGRAL",
-            "Tu equipo comercial con toda la información",
+            "Tu equipo comercial, con todo a mano",
             "Datos de mercado, análisis y contenido comercial centralizados. Deja de saltar entre sistemas."
           ],
           [
             "PROPUESTAS",
-            "+1.000 propuestas al día",
+            "Más de mil propuestas al día",
             "Ajustadas al perfil de riesgo del cliente y generadas automáticamente. Tu fuerza de venta está para cerrar negocios, no armar documentos."
           ],
           [

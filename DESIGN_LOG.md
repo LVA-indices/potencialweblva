@@ -2610,3 +2610,18 @@ y 130. Sigue cabiendo de una pantalla en ambas.
 En ventanas de menos de 860px el recorte se relaja: con `3vh` quedaban 24px y
 el título volvía a pegarse. Soluciones conserva el recorte fuerte, que es la
 que de verdad aprieta con sus cinco fichas.
+
+### Dos frases de Soluciones
+
+«Tu equipo comercial con toda la información» caía en tres líneas mientras el
+resto de la fila estaba en dos. Se midieron varias alternativas en la columna
+real —212px— y queda **«Tu equipo comercial, con todo a mano»**: conserva el
+arranque del original, cae en dos líneas y conecta con su propio texto, que
+remata «Deja de saltar entre sistemas».
+
+Y «+1.000 propuestas al día» pasa a **«Más de mil propuestas al día»**, en
+palabras. Quedan con cifra «+11.000 precios certificados cada día» y
+«+1.400 benchmarks», en otros dominios.
+
+El cambio se replicó en la maqueta del CMS, que lleva el copy real: si no, al
+conectarla mostraría textos que ya no existen.
