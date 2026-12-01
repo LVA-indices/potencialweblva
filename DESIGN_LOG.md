@@ -2445,3 +2445,44 @@ nueva, aparece un aviso en rojo con un botón para recargar.
 
 **La lección de fondo:** no basta con arreglar el código si quien lo usa tiene
 cargada la versión anterior. Un arreglo subido no es un arreglo aplicado.
+
+### Una escala tipográfica, en vez de 38 tamaños sueltos
+
+El catastro: **38 valores de `font-size` declarados**, que en pantalla daban
+**25 combinaciones distintas solo en la portada**. El problema no era la
+cantidad sino la cercanía — diferencias de medio punto que no se leen como
+jerarquía, sino como desorden:
+
+- cuatro títulos de sección en 36, 36, 34 y 33;
+- cinco titulares de página en 54, 49, 48,8, 44 y 42;
+- cuatro subtítulos de bloque en 18, 18, 17,5 y 17;
+- tres cuerpos de texto conviviendo: 16,5, 16 y 15,5;
+- y **siete** tamaños distintos por debajo de 14px.
+
+Ahora hay **una escala con nombre** en `:root` y **ningún `font-size` suelto en
+todo el archivo**. Diez tamaños en el sitio entero, nueve en la portada.
+
+| | | absorbe |
+|---|---|---|
+| `--txt-post` | 30→54 | titular del artículo, el único que se queda aparte |
+| `--txt-portada` | 28→48 | 54, 49, 48,8, 44, 42 |
+| `--txt-seccion` | 24→34 | 36, 36, 36, 34, 33 |
+| `--txt-cifra` | 21→28 | 30, 28, 21 |
+| `--txt-entrada` | 17→24 | 28, 27, 26, 25, 24, y la bajada del hero |
+| `--txt-subtitulo` | 18 | 18, 17,5, 17, 21 |
+| `--txt-articulo` | 18 | el cuerpo del artículo: lectura larga |
+| `--txt-cuerpo` | 16,5 | 16,5, 16, 15,5 |
+| `--txt-control` | 15,5 | menú, botones y campos |
+| `--txt-secundario` | 13,5 | 14,5, 14, 13,5, 13, 12,5 |
+| `--txt-etiqueta` | 11 | 12, 11,5, 11, 10,5, 10, 9,5 |
+
+El titular del artículo conserva su 54 por decisión de Andrea: es la portada de
+un contenido, no de una sección.
+
+Lo medido después: Soluciones y Premios siguen cabiendo en pantalla de laptop,
+ningún desborde a 1440, 1280 ni en móvil. El mínimo de `--txt-entrada` bajó de
+19 a 17 porque en móvil, con el titular en 28, la bajada del hero competía con
+él.
+
+**Lo que esto evita:** antes, añadir un tamaño era escribir un número. Ahora
+hay que elegir un paso — y si ninguno sirve, preguntarse por qué.
