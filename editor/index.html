@@ -140,10 +140,12 @@ body { padding-top: 54px; }
   transition:opacity .22s ease,transform .22s ease}
 .aviso.ver{opacity:1;transform:translate(-50%,0)}
 .aviso::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:#2FC3E3}
-.aviso.bien{background:#0E3A2F;box-shadow:0 14px 40px rgba(14,58,47,.45)}
-.aviso.bien::before{background:#49D4A0}
-.aviso.mal{background:#43201C;box-shadow:0 14px 40px rgba(67,32,28,.45)}
-.aviso.mal::before{background:#FF8B7A}
+/* Verde y rojo de verdad, no apagados: el aviso flota sobre un fondo navy y
+   un tono profundo se confundía con él. Sólidos, sin transparencia. */
+.aviso.bien{background:#12A074;box-shadow:0 14px 40px rgba(18,160,116,.40)}
+.aviso.bien::before{background:#B9F5DF}
+.aviso.mal{background:#C8372D;box-shadow:0 14px 40px rgba(200,55,45,.40)}
+.aviso.mal::before{background:#FFD4CE}
 @media (prefers-reduced-motion: reduce){.aviso{transition:none}}
 </style>
 <script src="../assets/brand/candado.js?v=2"></script>
@@ -327,6 +329,6 @@ body { padding-top: 54px; }
 <script src="../assets/brand/field.js?v=5"></script>
 <script src="publicar.js?v=1"></script>
 <script src="zip.js?v=1"></script>
-<script src="editor.js?v=15"></script>
+<script src="editor.js?v=16"></script>
 </body>
 </html>

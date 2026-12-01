@@ -24,8 +24,11 @@ RESCATE=$(git rev-parse HEAD~1 2>/dev/null || echo HEAD)
 for x in $SOLO_EN_PRUEBAUI; do
   if [ ! -e "$x" ]; then
     echo "  · recuperando $x, que el merge se llevó"
-    ULTIMO=$(git log --format=%H -1 --all -- "$x")
-    git checkout "$ULTIMO" -- "$x"
+    # Ojo: el último commit que tocó el archivo es justamente el que lo borró,
+    # así que hay que ir al anterior.
+    BORRO=$(git log --format=%H -1 --all -- "$x")
+    git checkout "$BORRO^" -- "$x" 2>/dev/null || {
+      echo "    ✗ no pude recuperar $x de $BORRO^"; exit 1; }
     git add "$x"
   fi
 done

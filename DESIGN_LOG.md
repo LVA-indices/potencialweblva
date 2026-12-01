@@ -2367,3 +2367,13 @@ más importaban: publicado, borrado, fallo. Ahora emergen bajo la barra, con
 color según el tono —verde para lo que salió bien, rojo para lo que falló— y
 los de error duran más, porque hay algo que leer. El de publicación nombra el
 post: «X» está publicado.
+
+### El verde del aviso, y un fallo del script
+
+El verde de «salió bien» era demasiado profundo y sobre el fondo navy del sitio
+se leía apagado, casi como parte del fondo. No era transparencia: era el tono.
+Ahora son verde y rojo sólidos y vivos, con el punto en un tono claro.
+
+Y el script de sincronizar tenía un fallo tonto: para recuperar `admin/` buscaba
+el último commit que lo tocó, que es **justamente el que lo borró**. Hay que ir
+al anterior.
