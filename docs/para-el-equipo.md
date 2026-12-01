@@ -111,6 +111,93 @@ pierde a la mayoría.
 
 ---
 
+## 3 bis · Por qué no retomamos lo que había en la web anterior
+
+La web anterior —guardada en la rama `web-anterior`— enviaba su formulario a
+**Web3Forms**, un servicio externo que recibe el envío y lo reenvía por correo.
+Ese camino **no se retoma**, y conviene explicar por qué, porque a primera
+vista parece la solución más rápida.
+
+### Lo primero: nunca llegó a funcionar
+
+La clave de ese servicio quedó con el texto de ejemplo que trae la
+documentación —`YOUR_ACCESS_KEY_HERE`—, así que **todos los envíos fallaban**.
+Y el formulario solo existía en la página del blog: en la portada, el botón
+«Agenda tu Demo» abría una ventana que no estaba.
+
+No es una anécdota: es exactamente el riesgo del que hablamos abajo. Alguien lo
+dio por montado, nadie lo probó, y nadie se enteró en meses.
+
+### El riesgo de fondo: el fallo silencioso
+
+Un formulario roto **no avisa**. No hay pantalla de error en ninguna parte, no
+llega una alerta, no aparece nada raro. Simplemente dejan de llegar
+solicitudes, y eso se parece demasiado a «esta semana hubo poco movimiento».
+
+Esto es peor en un sitio corporativo que en un blog personal, por una razón
+sencilla: **quien se interesa, se interesa una vez**. Alguien que entra, lee,
+decide pedir una demo y pulsa enviar, no vuelve a intentarlo al día siguiente.
+Si ese envío se pierde, se pierde el prospecto entero, y nunca sabremos que
+existió. No es un error que se pueda corregir después.
+
+Con un servicio externo hay más puntos donde eso puede pasar sin ruido:
+
+- **La cuota mensual se agota.** Los planes gratuitos tienen un tope de envíos;
+  pasado ese número dejan de recibir. Nadie te llama para avisarte.
+- **El plan cambia o el servicio cierra.** Son empresas pequeñas; las
+  condiciones de hoy no son un contrato.
+- **El correo acaba en spam** y nadie lo nota, porque no hay un registro propio
+  donde comprobar qué llegó y qué no.
+- **No hay dónde mirar.** Si alguien dice «les escribí y no me respondieron», no
+  existe un sitio donde comprobarlo.
+
+### Lo segundo: por dónde pasan los datos
+
+Cada solicitud lleva nombre, correo corporativo, empresa, teléfono, país y tipo
+de organización. Con un servicio externo, eso **viaja a una empresa ajena antes
+de llegar a LVA**. En el caso concreto de Web3Forms, comprobado en su propia
+documentación:
+
+- Los servidores están en **Estados Unidos**; la empresa está registrada en
+  **India**.
+- Sobre protección de datos dicen que confían en cumplir pero **no pueden hacer
+  declaraciones legales**. No ofrecen contrato de tratamiento de datos.
+- Su documentación **se contradice** sobre si guardan los envíos: en las
+  preguntas frecuentes dicen que no, pero venden una función para leerlos
+  después, con IP incluida.
+- La clave **es pública por diseño** —va escrita en el HTML del sitio—, así que
+  cualquiera puede usarla para mandar formularios falsos a tu buzón. Limitarlo
+  a tu dominio es una función de pago.
+
+Nada de esto es escandaloso: miles de sitios lo usan. Pero LVA **vende
+compliance y estándares de información a instituciones financieras**. Que los
+datos de sus prospectos pasen por un proveedor sin garantías contractuales es,
+como mínimo, una conversación con legal antes de decidirlo. No es una decisión
+de diseño.
+
+### Qué hacemos en cambio
+
+El orden de preferencia es simple, y en los dos casos **los datos no salen de
+LVA**:
+
+1. **Reutilizar `/api/request_demo`**, que ya existe en `web.lvaindices.com` y
+   ya entrega donde corresponde. Nada nuevo que construir ni que mantener.
+2. **Un script en la cuenta corporativa de Google**, si lo anterior no es
+   viable. Corre dentro de la cuenta de LVA, sin proveedores nuevos.
+
+Y en cualquiera de los dos, dos cosas que no son opcionales:
+
+- **Probarlo el día que se conecte**, enviando una solicitud de verdad y
+  comprobando que llega.
+- **Volver a probarlo cada cierto tiempo.** Es un minuto, y es la única forma
+  de enterarse de que algo dejó de funcionar antes de que lo note comercial.
+
+> **Resumen:** el problema no es que un servicio externo sea malo. Es que, para
+> captar prospectos, lo más caro no es el servicio: es no enterarse de que
+> dejó de funcionar.
+
+---
+
 ## 4 · Hasta dónde llega esto sin base de datos
 
 Todo lo que ves funciona **sin servidor y sin base de datos**: cada post es un
@@ -207,3 +294,7 @@ respaldo aunque ya no publique.
 Hoy se puede **ver, probar y publicar en el blog** sin tocar nada técnico. No
 se puede **recibir el formulario** ni **administrar usuarios**: eso necesita
 servidor, y el servidor es la decisión pendiente.
+
+Y una que no conviene olvidar: **el formulario anterior estuvo meses roto sin
+que nadie lo supiera.** Lo que se conecte, se prueba el día que se conecta y
+se vuelve a probar cada cierto tiempo.
