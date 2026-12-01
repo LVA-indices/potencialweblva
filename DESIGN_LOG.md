@@ -2301,3 +2301,31 @@ Se recuperaron del historial (nada se pierde en git), pero conviene recordar la
 asimetría: **`main` = `PruebaUI` menos la maqueta y el traspaso.** Cada
 sincronización en ese sentido hay que comprobarla, y después del merge mirar
 que `admin/` y `traspaso.html` sigan en la rama de trabajo.
+
+### La portada: el video en proporción y la imagen reencuadrable
+
+**El video salía deformado.** La misma regla servía para imagen, video e
+iframe: proporción 16:9, tope de alto y `object-fit: cover`. En una imagen el
+recorte lo absorbe `object-fit`; **en un iframe esa propiedad no hace nada**, así
+que el tope de alto lo aplastaba — medido: 881×241, proporción 3,66 en vez de
+1,78.
+
+Ahora el tope de alto se aplica solo a las imágenes. Para video y YouTube el
+tope se traslada al **ancho** —el que corresponde a esa altura en 16:9— y la
+pieza se centra: se ve entera y en proporción, aunque ocupe menos que la
+columna. Recortar un video esconde parte de lo que pasa; una imagen aguanta el
+recorte, un video no.
+
+**La imagen ya se reencuadra.** La portada se muestra en 16:9 y casi ninguna
+foto lo es, así que algo se recorta: antes decidía el navegador —siempre el
+centro— y las caras quedaban cortadas. Ahora se arrastra la imagen para elegir
+qué parte se ve.
+
+Se guarda como `object-position` en porcentajes y viaja al post **y a la
+tarjeta del listado**, para que la miniatura no enseñe otra parte de la foto.
+La imagen original se sube intacta: no se recorta ni se procesa nada.
+
+Dos fugas que destapó esto, ambas en el HTML publicado: la pista «Arrastra
+para elegir qué parte se ve» se colaba como `title` del lector, y el `alt` de
+la portada quedaba **vacío** si el título se escribía después de subir la
+imagen. Ahora ambos se resuelven al generar el post, no al subir la foto.

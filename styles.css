@@ -1601,15 +1601,29 @@ button:focus-visible,
 .post__media iframe {
   display: block;
   width: 100%;
-  /* Tope de alto además de la proporción: a 1040px de ancho, un 16:9 daba 585px
-     de imagen y empujaba el texto fuera de la pantalla. El recorte lo absorbe
-     object-fit. */
   aspect-ratio: 16 / 9;
-  max-height: clamp(200px, 23.5vw, 338px);
-  object-fit: cover;
   border: 0;
   border-radius: 14px;
   background: var(--v5-navy-mid);
+}
+
+/* Tope de alto además de la proporción: a 1040px de ancho, un 16:9 daba 585px
+   de imagen y empujaba el texto fuera de la pantalla. En una imagen el recorte
+   lo absorbe object-fit y no se nota. */
+.post__media img {
+  max-height: clamp(200px, 23.5vw, 338px);
+  object-fit: cover;
+}
+
+/* Un video no se puede recortar como una imagen: object-fit no afecta a un
+   iframe, que simplemente se estira, y recortar un video local esconde parte
+   de lo que se ve. Así que aquí el tope se aplica al ANCHO —el que resulta de
+   esa altura en 16:9— y la pieza se centra. Se ve entera y en proporción,
+   aunque ocupe menos de lo ancho que la columna. */
+.post__media video,
+.post__media iframe {
+  max-width: calc(clamp(220px, 26vw, 400px) * 16 / 9);
+  margin-inline: auto;
 }
 
 .post__cuerpo {

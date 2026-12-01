@@ -97,6 +97,53 @@
     document.execCommand('insertHTML', false, tmp.innerHTML);
   });
 
+  /* ---------- encuadre de la portada ----------
+     La portada se muestra en 16:9 y casi ninguna foto lo es, así que algo se
+     recorta. Antes decidía el navegador —siempre el centro— y las caras
+     quedaban cortadas. Ahora se arrastra la imagen para elegir qué se ve.
+
+     Se guarda como porcentajes y viaja al post y a la tarjeta del listado como
+     `object-position`, que es una línea de CSS: nada que recortar ni procesar,
+     y la imagen original se sube intacta. */
+  let encuadre = { x: 50, y: 50 };
+
+  const encuadreCss = () => encuadre.x + '% ' + encuadre.y + '%';
+
+  function haceArrastrable(img) {
+    img.style.cursor = 'grab';
+    img.title = 'Arrastra para elegir qué parte se ve';
+
+    img.addEventListener('pointerdown', ev => {
+      ev.preventDefault();
+      const caja = img.getBoundingClientRect();
+      const ini = { x: ev.clientX, y: ev.clientY, ex: encuadre.x, ey: encuadre.y };
+      img.setPointerCapture(ev.pointerId);
+      img.style.cursor = 'grabbing';
+
+      const mueve = e => {
+        /* Mover la imagen hacia abajo muestra la parte de arriba: por eso resta. */
+        const dx = (e.clientX - ini.x) / caja.width * 100;
+        const dy = (e.clientY - ini.y) / caja.height * 100;
+        encuadre.x = Math.min(100, Math.max(0, Math.round(ini.ex - dx)));
+        encuadre.y = Math.min(100, Math.max(0, Math.round(ini.ey - dy)));
+        img.style.objectPosition = encuadreCss();
+      };
+
+      const suelta = e => {
+        img.releasePointerCapture(ev.pointerId);
+        img.style.cursor = 'grab';
+        img.removeEventListener('pointermove', mueve);
+        img.removeEventListener('pointerup', suelta);
+        img.removeEventListener('pointercancel', suelta);
+        guarda();
+      };
+
+      img.addEventListener('pointermove', mueve);
+      img.addEventListener('pointerup', suelta);
+      img.addEventListener('pointercancel', suelta);
+    });
+  }
+
   /* ---------- cabecera ---------- */
   const pintaMedia = () => {
     zona.querySelectorAll('img,video,iframe').forEach(e => e.remove());
@@ -105,7 +152,13 @@
     vacia.style.display = 'none';
     zona.classList.add('tiene');
     let el;
-    if (media.tipo === 'imagen') { el = document.createElement('img'); el.src = media.url; el.alt = titulo(); }
+    if (media.tipo === 'imagen') {
+      el = document.createElement('img'); el.src = media.url; el.alt = titulo();
+      /* La portada se recorta a 16:9, así que lo que se ve depende de qué parte
+         de la imagen quede dentro. Se arrastra para elegirla. */
+      el.style.objectPosition = encuadreCss();
+      haceArrastrable(el);
+    }
     else if (media.tipo === 'video') { el = document.createElement('video'); el.src = media.url; el.controls = true; el.playsInline = true; }
     else { el = document.createElement('iframe');
            el.src = 'https://www.youtube-nocookie.com/embed/' + media.id;
@@ -117,6 +170,7 @@
     const f = input.files[0]; if (!f) return;
     const ext = (f.name.split('.').pop() || (tipo === 'imagen' ? 'jpg' : 'mp4')).toLowerCase();
     media = { tipo, ext, blob: f, url: URL.createObjectURL(f) };
+    encuadre = { x: 50, y: 50 };     /* imagen nueva, encuadre nuevo */
     pintaMedia();
   };
 
@@ -222,7 +276,17 @@
     d.querySelector('meta[name="robots"]')?.remove();
 
     const img = d.querySelector('.post__media img, .post__media video');
-    if (img && media && media.tipo !== 'youtube') img.src = 'images/' + base() + '.' + media.ext;
+    if (img && media && media.tipo !== 'youtube') {
+      img.src = 'images/' + base() + '.' + media.ext;
+      /* El title es la pista del editor para arrastrar: fuera del post. Y el
+         alt se rellena aquí y no al subir la imagen, porque el título puede
+         escribirse después — se quedaba vacío. */
+      img.removeAttribute('title');
+      if (img.tagName === 'IMG') img.alt = titulo();
+      if (media.tipo === 'imagen' && (encuadre.x !== 50 || encuadre.y !== 50))
+        img.setAttribute('style', 'object-position:' + encuadreCss());
+      else img.removeAttribute('style');
+    }
     d.querySelectorAll('video').forEach(v => { v.removeAttribute('controls'); v.setAttribute('controls',''); });
 
     d.querySelector('title').textContent = titulo() + ' - Blog - LVA Índices';
@@ -373,7 +437,10 @@
     if (!media) { portada = null; return; }
 
     if (media.tipo === 'imagen') {
-      portada = { src: 'blog/images/' + base() + '.' + media.ext };
+      /* El mismo encuadre que en el post: si no, la miniatura enseña otra parte
+         de la foto y parecen dos imágenes distintas. */
+      portada = { src: 'blog/images/' + base() + '.' + media.ext,
+                  estilo: (encuadre.x !== 50 || encuadre.y !== 50) ? encuadreCss() : '' };
       return;
     }
 
@@ -405,6 +472,7 @@
 (portada
   ? '                <div class="entrada__foto">\n' +
     '                    <img src="' + portada.src + '"\n' +
+    (portada.estilo ? '                         style="object-position:' + portada.estilo + '"\n' : '') +
     '                         alt="' + esc(titulo()) + '" loading="lazy">\n' +
     '                </div>\n'
   : '                <div class="entrada__foto"></div>\n') +
