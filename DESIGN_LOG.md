@@ -2129,3 +2129,28 @@ alto calculado (Soluciones, Premios) siguen cabiendo en pantalla de laptop.
 
 `styles.css` pasa a versionarse en los enlaces (`?v=2`) para que nadie vea la
 hoja antigua desde la caché.
+
+### Los subtítulos de bloque, en proporción
+
+Subir los párrafos dejó los subtítulos pequeños, y en el bloque de Premios
+directamente **invertidos**: el título en 14px bajo un cuerpo de 15,5. Un
+título no puede ser más chico que su texto.
+
+| | antes | ahora |
+|---|---|---|
+| `.award__claim` | 14px | 17px |
+| `.product__title` | 15px | 18px |
+| `.how__cta-title` | 16px | 18px |
+| `.step__title` | 16px | 17,5px |
+| `.post__texto h3` | 19px | 21px |
+| `.entrada__titulo` | 19–22px | 20–24px |
+
+Cada subtítulo queda entre un 9% y un 16% por encima de su propio texto, que es
+la distancia mínima para que se lea como jerarquía y no como accidente.
+
+Los títulos de sección no se tocan: están en 33–36px, más del doble que el
+cuerpo. Las secciones de alto calculado siguen cabiendo.
+
+**La lección:** el tamaño del cuerpo no se cambia solo. Cada vez que se mueva,
+hay que recorrer los pares título/texto — sobre todo los de tamaño fijo, que no
+acompañan al resto.
