@@ -438,6 +438,116 @@
     return html.slice(0, corte) + eol + eol + bloque + html.slice(corte);
   };
 
+  /* ---------- publicar ----------
+
+     Todo lo que sabe de GitHub vive en publicar.js. Aqui solo se usa si esta
+     cargado: sin el, el editor funciona igual y se descarga el paquete. */
+  const hayPublicacion = () => !!(window.github);
+
+  async function saluda() {
+    if (!hayPublicacion()) return;
+    const quien = $('#quien'), bPub = $('#bPublicar');
+    const yo = await window.github.quienEs().catch(() => null);
+
+    if (!yo) { quien.hidden = true; bPub.hidden = false; bPub.textContent = 'Conectar y publicar'; return; }
+    if (yo.sinPermiso) {
+      quien.hidden = true; bPub.hidden = false; bPub.textContent = 'Conectar y publicar';
+      window.github.token(null);
+      return;
+    }
+    quien.hidden = false;
+    quien.innerHTML = (yo.avatar ? '<img src="' + yo.avatar + '" alt="">' : '') + esc(yo.nombre);
+    bPub.hidden = false;
+    bPub.textContent = 'Publicar';
+    $('#bDesconectar').hidden = false;
+  }
+
+  function abreConexion() {
+    $('#panelConexion').hidden = false;
+    cierraPanel();
+    $('#panelEntradas').hidden = true;
+    setTimeout(() => $('#token').focus(), 50);
+  }
+
+  $('#bConectar')?.addEventListener('click', async () => {
+    const campo = $('#token'), error = $('#errorConexion');
+    const t = campo.value.trim();
+    if (!t) { error.textContent = 'Pega la credencial.'; return; }
+
+    error.textContent = 'Comprobando…';
+    window.github.token(t);
+    const yo = await window.github.quienEs().catch(() => null);
+
+    if (!yo) { window.github.token(null); error.textContent = 'Esa credencial no sirve o ha caducado.'; return; }
+    if (yo.sinPermiso) {
+      window.github.token(null);
+      error.textContent = 'La credencial no tiene permiso de escritura en el repositorio.';
+      return;
+    }
+    campo.value = ''; error.textContent = '';
+    $('#panelConexion').hidden = true;
+    await saluda();
+    avisa('Conectado como ' + yo.nombre + '. Ya puedes publicar.');
+  });
+
+  $('#bDesconectar')?.addEventListener('click', () => {
+    window.github.token(null);
+    $('#quien').hidden = true;
+    $('#bPublicar').textContent = 'Conectar y publicar';
+    $('#bDesconectar').hidden = true;
+    $('#panelConexion').hidden = true;
+    avisa('Desconectado de este navegador.');
+  });
+
+  $('#bPublicar')?.addEventListener('click', async () => {
+    if (!window.github.token()) { abreConexion(); return; }
+
+    if (!titulo()) { avisa('Falta el título.'); return; }
+    if (!$('#resumen').value.trim()) {
+      marcaFalta('Falta el resumen para Google');
+      avisa('Falta el resumen para Google: está en Metadatos.'); return; }
+    limpiaFalta();
+
+    const boton = $('#bPublicar');
+    const rotulo = boton.textContent;
+    boton.disabled = true;
+
+    try {
+      boton.textContent = 'Preparando…';
+      await preparaPortada();
+
+      const subidas = [['blog/' + base() + '.html', construye()]];
+      if (media && media.tipo === 'imagen')
+        subidas.push(['blog/images/' + base() + '.' + media.ext, media.blob]);
+      if (media && media.tipo === 'video') {
+        subidas.push(['blog/images/' + base() + '.' + media.ext, media.blob]);
+        if (portada && portada.blob) subidas.push(['blog/images/' + portada.nombre, portada.blob]);
+      }
+      subidas.push(['blog.html', await listadoActualizado()]);
+
+      /* De uno en uno: cada subida es un commit y la API los encadena. */
+      for (let i = 0; i < subidas.length; i++) {
+        boton.textContent = 'Publicando ' + (i + 1) + '/' + subidas.length + '…';
+        await window.github.sube(subidas[i][0], subidas[i][1],
+          'Blog: ' + titulo() + ' (' + subidas[i][0].split('/').pop() + ')');
+      }
+
+      listadoHtml = null;      /* el listado cambio: que se relea */
+      avisa('Publicado. El blog se actualiza en un par de minutos.');
+
+    } catch (e) {
+      /* Si la publicacion falla, Descargar vuelve a aparecer: siempre tiene que
+         haber una salida para no perder lo escrito. */
+      $('#bDescargar').hidden = false;
+      avisa('No pude publicar: ' + e.message + '. Te dejo el botón Descargar para subirlo a mano.');
+    } finally {
+      boton.disabled = false;
+      boton.textContent = rotulo;
+    }
+  });
+
+  saluda();
+
   /* ---------- entradas publicadas ----------
 
      Quitar un post era lo único que obligaba a editar HTML a mano. Funciona
@@ -504,9 +614,29 @@
     if (!confirm('¿Quitar «' + e.titulo + '» del listado del blog?')) return;
 
     /* Se recorta del HTML y se recalculan las posiciones de las demás. */
+    const recorte = listadoHtml.slice(e.inicio, e.fin);
+    const archivo = (recorte.match(/href="(blog\/[^"]+\.html)"/) || [])[1];
     listadoHtml = listadoHtml.slice(0, e.inicio) + listadoHtml.slice(e.fin);
     entradas = leeEntradas(listadoHtml);
     pintaEntradas();
+
+    /* Conectada: se borra de verdad, archivo incluido. Sin conexión queda el
+       listado para descargar y el post sigue en el servidor, desenlazado. */
+    if (hayPublicacion() && window.github.token()) {
+      (async () => {
+        try {
+          await window.github.sube('blog.html', listadoHtml, 'Blog: quitar ' + e.titulo);
+          if (archivo) await window.github.borra(archivo, 'Blog: borrar ' + e.titulo);
+          avisa('Quitada del blog. Se actualiza en un par de minutos.');
+          listadoHtml = null;
+        } catch (err) {
+          avisa('No pude quitarla: ' + err.message);
+          $('#bGuardarListado').hidden = false;
+        }
+      })();
+      return;
+    }
+
     $('#bGuardarListado').hidden = false;
   });
 

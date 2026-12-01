@@ -59,6 +59,14 @@ body { padding-top: 54px; }
   color:#D0342C;background:#fff;border:1px solid #F0D4D1;border-radius:7px}
 .fila button:hover{background:#FDF3F2;border-color:#D0342C}
 #bGuardarListado{margin-top:16px;width:100%}
+.adm__quien{display:flex;align-items:center;gap:7px;margin-right:4px;font-size:12px;color:#9FB0BA}
+.adm__quien img{width:20px;height:20px;border-radius:50%}
+.pasos{margin:0 0 14px;padding-left:18px;font-size:12.5px;line-height:1.65;color:#4A4B4D}
+.pasos li{margin-bottom:4px}
+.pasos a{color:#056E80}
+.panel__error{margin-top:10px;font-size:12.5px;color:#D0342C;min-height:16px}
+#bConectar,#bDesconectar{margin-top:12px;width:100%}
+#bDesconectar{background:#fff;color:#6D6E71;border:1px solid #E4E5E7}
 
 /* Barra flotante de formato, al estilo de Squarespace: aparece sobre lo que seleccionas. */
 .flot{position:absolute;z-index:210;display:none;gap:2px;padding:5px;border-radius:10px;
@@ -96,13 +104,32 @@ body { padding-top: 54px; }
   <span class="adm__falta" id="falta" hidden></span>
   <button type="button" id="bEntradas">Entradas</button>
   <button type="button" id="bAjustes">Metadatos</button>
-  <button type="button" class="pri" id="bDescargar">Descargar post</button>
+  <span class="adm__quien" id="quien" hidden></span>
+  <button type="button" id="bDescargar" hidden>Descargar</button>
+  <button type="button" class="pri" id="bPublicar" hidden>Publicar</button>
+</div>
+
+<div class="panel panel--ancho" id="panelConexion" hidden>
+  <h3>Conectar para publicar</h3>
+  <p class="panel__nota">Publicar sube el post al repositorio del sitio. Hace falta una
+     credencial de GitHub, que se pide una sola vez y queda guardada en este navegador.</p>
+  <ol class="pasos">
+    <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">esta página de GitHub</a>.</li>
+    <li>En <strong>Repository access</strong> elige <strong>Only select repositories</strong> y marca <strong>potencialweblva</strong>.</li>
+    <li>En <strong>Permissions ▸ Repository permissions ▸ Contents</strong>, pon <strong>Read and write</strong>.</li>
+    <li>Genera el token y pégalo aquí abajo.</li>
+  </ol>
+  <input type="password" id="token" placeholder="github_pat_…" autocomplete="off">
+  <div class="panel__error" id="errorConexion"></div>
+  <button type="button" class="pri" id="bConectar">Conectar</button>
+  <button type="button" id="bDesconectar" hidden>Desconectar este navegador</button>
 </div>
 
 <div class="panel panel--ancho" id="panelEntradas" hidden>
   <h3>Entradas publicadas</h3>
-  <p class="panel__nota">Quitar una la saca del listado del blog. El archivo del post
-     sigue en el servidor hasta que se borre a mano: deja de estar enlazado.</p>
+  <p class="panel__nota">Conectada, quitar una la borra del blog: el listado y el
+     archivo del post. Sin conectar, se descarga el listado sin ella y el archivo
+     queda en el servidor, desenlazado.</p>
   <div id="listaEntradas">Leyendo el blog…</div>
   <button type="button" class="pri" id="bGuardarListado" hidden>Descargar blog.html</button>
 </div>
@@ -230,7 +257,8 @@ body { padding-top: 54px; }
 <input type="file" id="fVideo" accept="video/*" aria-label="Elegir video de cabecera" hidden>
 
 <script src="../assets/brand/field.js?v=5"></script>
+<script src="publicar.js?v=1"></script>
 <script src="zip.js?v=1"></script>
-<script src="editor.js?v=8"></script>
+<script src="editor.js?v=9"></script>
 </body>
 </html>

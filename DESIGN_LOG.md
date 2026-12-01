@@ -2209,3 +2209,31 @@ una librería habría sido una dependencia que arrastrar en cada migración, y e
 HTML no pesa nada mientras que imágenes y videos ya vienen comprimidos.
 Comprobado con `unzip -t`: integridad correcta, carpetas en su sitio, acentos y
 binarios intactos.
+
+### Publicar desde el editor, sin descargar nada
+
+El editor ya no entrega archivos: los sube al repositorio y GitHub Pages
+reconstruye el sitio en un par de minutos. Quitar una entrada también borra de
+verdad —listado y archivo del post— cuando hay conexión.
+
+**Todo lo que sabe de GitHub vive en `editor/publicar.js`, y solo ahí.** Es una
+pieza desmontable: el día que el sitio se mude a un servidor propio se borra
+ese archivo y su línea en `editor/index.html`, y el resto sigue funcionando. El
+editor nunca depende de que exista: sin él, o sin credencial, se descarga el
+paquete como antes.
+
+Se descartó en su momento por considerarlo una muleta. Aislado así no lo es, y
+quienes publican ya son colaboradores del repositorio: la credencial no da
+ningún acceso nuevo, solo evita abrir GitHub. Se revoca desde GitHub.
+
+La credencial se pide una vez, se guarda en ese navegador, y se comprueba que
+tenga permiso de escritura **en este repositorio** antes de aceptarla — no basta
+con que sea una cuenta válida. Arriba se ve siempre quién está conectado.
+
+**Descargar queda oculto**, pero reaparece si la publicación falla: siempre
+tiene que haber una salida para no perder lo escrito.
+
+Ojo con una divergencia posible: si se publica un post en `main` mientras
+`PruebaUI` tiene cambios en `blog.html`, el siguiente merge choca en ese
+archivo. Se resuelve quedándose con el `blog.html` de `main`, que es el que
+tiene los posts reales.
