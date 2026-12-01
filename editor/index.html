@@ -19,8 +19,9 @@ body { padding-top: 54px; }
    escribir — el post publicado lo lleva igual, porque esta regla no viaja:
    el exportador borra todos los <style>. */
 .nav { display: none; }
-/* Sin el menú, la cabecera del post empieza demasiado arriba. */
-.post__cabecera, .post { padding-top: clamp(28px, 4vw, 56px); }
+/* El contenedor reserva el alto del menú (--v5-nav-h, 79px) para que el
+   header fijo no se monte encima. Oculto el menú, ese hueco sobra. */
+.top { padding-top: 0; }
 
 .adm{position:fixed;top:0;left:0;right:0;z-index:200;height:54px;display:flex;
      align-items:center;gap:10px;padding:0 16px;background:#08131F;

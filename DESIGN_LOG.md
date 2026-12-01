@@ -2388,3 +2388,8 @@ Se oculta solo para escribir. **El post publicado lo lleva igual**, porque la
 regla vive en el `<style>` del editor y el exportador borra todos los `<style>`
 al generar el archivo — comprobado en el HTML resultante: menú completo, cero
 estilos del editor.
+
+Ocultarlo dejó un hueco de **79px**: el contenedor `.top` reserva el alto del
+menú (`--v5-nav-h`) para que el header fijo no se monte encima del contenido.
+Sin menú, esa reserva sobra, así que en el editor va a cero. El post publicado
+la conserva, que es donde sí hace falta.
