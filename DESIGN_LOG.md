@@ -2241,3 +2241,19 @@ Ojo con una divergencia posible: si se publica un post en `main` mientras
 `PruebaUI` tiene cambios en `blog.html`, el siguiente merge choca en ese
 archivo. Se resuelve quedándose con el `blog.html` de `main`, que es el que
 tiene los posts reales.
+
+### El borrador ya no se queda pegado
+
+El editor guarda lo escrito en el navegador y lo recupera al abrir, para no
+perder nada al cerrar sin querer. Faltaba la otra mitad: **no había forma de
+salir de ese borrador**. El post anterior reaparecía cada vez, incluso después
+de publicarlo.
+
+Dos arreglos: un botón **Nuevo** que deja el editor en blanco —con aviso si hay
+algo escrito— y, sobre todo, que **al publicar se limpie solo**. Lo segundo es
+lo que de verdad fallaba: publicar y que el post siguiera ahí como si estuviera
+a medias.
+
+Al limpiar hay que pasar el normalizador de los campos vacíos: un
+`contenteditable` que se vacía conserva un `<br>` y el texto de ayuda no vuelve
+a aparecer.

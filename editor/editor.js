@@ -533,6 +533,7 @@
       }
 
       listadoHtml = null;      /* el listado cambio: que se relea */
+      empiezaDeCero(false);    /* publicado: el borrador ya no tiene sentido */
       avisa('Publicado. El blog se actualiza en un par de minutos.');
 
     } catch (e) {
@@ -646,8 +647,36 @@
   });
 
   /* ---------- borrador ----------
-     Solo texto: la imagen ocuparía demasiado en el almacenamiento del navegador. */
+     Solo texto: la imagen ocuparía demasiado en el almacenamiento del navegador.
+
+     Se guarda para no perder lo escrito al cerrar sin querer, y se recupera al
+     abrir. Hasta aquí bien; el problema era que no había forma de salir de él:
+     el post anterior aparecía una y otra vez, incluso después de publicarlo.
+     Ahora se limpia solo al publicar, y hay un botón para empezar de cero. */
   const CLAVE = 'lva-post-borrador';
+
+  /* El post en blanco, tal como viene el editor recién abierto. */
+  function empiezaDeCero(preguntando) {
+    if (preguntando && (titulo() || texto.textContent.trim())) {
+      if (!confirm('¿Empezar un post nuevo? Se descarta lo que hay escrito.')) return;
+    }
+    $('.post__titulo').textContent = '';
+    texto.innerHTML = '';
+    $('#resumen').value = '';
+    $('#resumen').dispatchEvent(new Event('input', { bubbles: true }));
+    $('#etiqueta').value = '';
+    media = null;
+    portada = null;
+    pintaMedia();
+    /* Los contenteditable vacíos conservan un <br> y el placeholder no vuelve. */
+    document.querySelectorAll('[contenteditable][data-vacio]').forEach(normalizaVacio);
+    try { localStorage.removeItem(CLAVE); } catch (e) {}
+    limpiaFalta();
+    recalcula();
+    $('.post__titulo').focus();
+  }
+
+  $('#bNuevo')?.addEventListener('click', () => empiezaDeCero(true));
   function guarda() {
     try {
       localStorage.setItem(CLAVE, JSON.stringify({
