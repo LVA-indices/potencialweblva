@@ -2798,3 +2798,12 @@ sección visible.
 - traspaso.html no declaraba doctype ni charset. Servido por Pages se veía
   bien por el encabezado del servidor, pero abierto en local los acentos se
   rompían. Ya los lleva.
+
+## Soluciones: se invierte el peso entre la tira y el rótulo (2 dic 2026)
+- La tira de áreas sube de --txt-etiqueta a --txt-secundario. No es un rótulo:
+  es la navegación de la sección. El espaciado baja de 0,14 a 0,11 em para
+  compensar el ancho que gana el cuerpo mayor; medido, la tira sigue entrando
+  completa en escritorio y deslizable en móvil.
+- El rótulo de la ficha ("Un solo click") baja a peso 500 y pierde un 22% de
+  opacidad. Pesaba más que la propia navegación, y el orden de lectura pedía
+  lo contrario: acompaña al título, no compite con él.

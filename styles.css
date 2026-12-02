@@ -513,9 +513,13 @@ button:focus-visible,
   background: none;
   cursor: pointer;
   font-family: inherit;
-  font-size: var(--txt-etiqueta);
+  /* Un escalon por encima del rotulo: esta tira no es un rotulo, es la
+     navegacion de la seccion y tiene que pesar mas que lo que acompana a las
+     fichas. El espaciado baja de 0.14 a 0.11 em para compensar el ancho que
+     gana el cuerpo mayor. */
+  font-size: var(--txt-secundario);
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--v5-on-light-body);
   white-space: nowrap;
@@ -669,12 +673,14 @@ button:focus-visible,
    mayúsculas, espaciadas y del mismo tamaño, a pocos centímetros. Las pestañas
    se quedan en mayúsculas —son navegación— y la etiqueta baja a minúsculas con
    inicial, sin apenas espaciado: contexto, no recorrido. */
+/* Acompana al titulo, no compite con el: pesaba mas que la propia navegacion
+   de la seccion, y el orden de lectura queria lo contrario. */
 .product__tag {
   font-size: var(--txt-secundario);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.01em;
   line-height: var(--lh-compacto);
-  color: var(--v5-teal-deep);
+  color: color-mix(in srgb, var(--v5-teal-deep) 78%, transparent);
 }
 .product__title {
   /* 13px y no 7: el título comparte cuerpo e interlínea con el párrafo, así
