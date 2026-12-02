@@ -2012,3 +2012,42 @@ button:focus-visible,
 @keyframes gracias-visto {
   to { stroke-dashoffset: 0; }
 }
+
+/* --------------------------------------------------------------------------
+   Aparición al hacer scroll
+   El <html> solo lleva .rv cuando revelar.js esta vivo y el visitante no pidio
+   reducir movimiento: sin eso, nada se esconde y el sitio se ve como siempre.
+   El desplazamiento es corto a proposito — 14px. Mas que eso se nota como
+   efecto y compite con la lectura.
+   -------------------------------------------------------------------------- */
+.rv .kpis > div,
+.rv .data .eyebrow, .rv .data h2, .rv .data__lead, .rv .data p,
+.rv .awards .eyebrow, .rv .awards h2, .rv .awards__lead, .rv .award,
+.rv .about .eyebrow, .rv .about h2, .rv .about__story, .rv .about__side > *,
+.rv .how .eyebrow, .rv .how h2, .rv .how .step, .rv .how__cta,
+.rv .footer__grid > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .62s cubic-bezier(.22,.61,.36,1),
+              transform .62s cubic-bezier(.22,.61,.36,1);
+}
+
+/* La clase se repite a proposito: los selectores de arriba llegan a tres
+   clases (.rv .data .eyebrow) y una regla de dos perderia contra ellos. */
+.rv .rv-ok.rv-ok {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv .kpis > div,
+  .rv .data .eyebrow, .rv .data h2, .rv .data__lead, .rv .data p,
+  .rv .awards .eyebrow, .rv .awards h2, .rv .awards__lead, .rv .award,
+  .rv .about .eyebrow, .rv .about h2, .rv .about__story, .rv .about__side > *,
+  .rv .how .eyebrow, .rv .how h2, .rv .how .step, .rv .how__cta,
+  .rv .footer__grid > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
