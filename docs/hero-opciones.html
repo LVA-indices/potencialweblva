@@ -220,7 +220,10 @@ function enjambre(ctx,w,h,t){
         /* Radios muy dispares: unos pocos se alejan mucho y dan la sensación
            de dispersión; la mayoría se queda cerca y sostiene la curva. */
         r: 8 + Math.pow(rnd(), 2.1)*150,
-        v: 0.0009+rnd()*0.0035, s: 0.8+rnd()*1.9
+        v: 0.0009+rnd()*0.0035,
+        /* La mayoría son puntos finos y unos pocos pesan de verdad: con el
+           tamaño parejo la nube se leía como ruido uniforme. */
+        s: 0.6 + Math.pow(rnd(), 3.1)*5.4
       };})
     };
   }
@@ -248,7 +251,8 @@ function enjambre(ctx,w,h,t){
     var d=Math.hypot(dx,dy)/p.r;
     ctx.beginPath();
     ctx.arc(x+dx, y+dy, p.s, 0, 6.2832);
-    ctx.fillStyle='rgba(102,212,236,'+(0.72*(1-d*0.45)).toFixed(3)+')';
+    var peso = 1 - Math.min(0.42, (p.s-0.6)/5.4*0.55);
+    ctx.fillStyle='rgba(102,212,236,'+(0.74*(1-d*0.45)*peso).toFixed(3)+')';
     ctx.fill();
   }
 }
@@ -315,8 +319,12 @@ function red(ctx,w,h,t){
     var rnd=semilla(777);
     var nodos=[];
     for(var i=0;i<86;i++){
+      /* Nube elíptica centrada en vez de reparto plano: repartidos por todo el
+         rectángulo, la malla se iba a los bordes y dejaba hueco el centro. */
+      var ang=rnd()*6.283, rad=Math.pow(rnd(), 0.62);
       nodos.push({
-        x:rnd(), y:rnd(),
+        x: 0.5 + Math.cos(ang)*rad*0.46,
+        y: 0.5 + Math.sin(ang)*rad*0.42,
         /* deriva propia, lentísima y distinta en cada uno */
         a:rnd()*6.283, b:rnd()*6.283,
         va:0.00018+rnd()*0.00042, vb:0.00016+rnd()*0.00040,
@@ -325,7 +333,8 @@ function red(ctx,w,h,t){
         f:rnd()*6.283
       });
     }
-    redDatos={ n:nodos, regimen: suave(serie(900, semilla(21), 18), 6), pulsos:[] };
+    redDatos={ n:nodos, regimen: suave(serie(900, semilla(21), 18), 6),
+               pulsos:[], lazos:new Map() };
   }
   var D=redDatos, N=D.n;
 
@@ -356,12 +365,33 @@ function red(ctx,w,h,t){
       var fase=Math.sin((N[i].f-N[j].f)*2.1 + t*0.0022);
       var corr=(fase*0.5+0.5)*reg;
       var a=(1-d/umbral)*corr*0.85;
-      if(a<0.018) continue;
-      ctx.strokeStyle='rgba(102,212,236,'+a.toFixed(3)+')';
-      ctx.beginPath(); ctx.moveTo(P[i].x,P[i].y); ctx.lineTo(P[j].x,P[j].y); ctx.stroke();
 
-      /* de vez en cuando, un dato viaja por la conexión */
-      if(a>0.40 && Math.random()<0.0009 && D.pulsos.length<30)
+      /* La conexión no aparece de golpe: se traza de un nodo al otro y se
+         retrae cuando los dos se desacoplan. Cada par guarda su avance. */
+      var clave=i*256+j;
+      var lazo=D.lazos.get(clave);
+      if(a<0.018){
+        if(!lazo) continue;
+        lazo.p-=lazo.vel;
+        if(lazo.p<=0){ D.lazos.delete(clave); continue; }
+      } else {
+        if(!lazo){ lazo={p:0, vel:0.006+Math.random()*0.012}; D.lazos.set(clave,lazo); }
+        if(lazo.p<1) lazo.p=Math.min(1, lazo.p+lazo.vel);
+      }
+
+      var px=P[i].x+(P[j].x-P[i].x)*lazo.p;
+      var py=P[i].y+(P[j].y-P[i].y)*lazo.p;
+      ctx.strokeStyle='rgba(102,212,236,'+(a*lazo.p).toFixed(3)+')';
+      ctx.beginPath(); ctx.moveTo(P[i].x,P[i].y); ctx.lineTo(px,py); ctx.stroke();
+
+      /* La punta que avanza se ve, como si el dato estuviera llegando. */
+      if(lazo.p<1 && lazo.p>0.04){
+        ctx.beginPath(); ctx.arc(px,py,1.2,0,6.2832);
+        ctx.fillStyle='rgba(232,246,250,'+(a*1.4).toFixed(3)+')'; ctx.fill();
+      }
+
+      /* y de vez en cuando viaja un dato por una conexión ya hecha */
+      if(lazo.p>=1 && a>0.40 && Math.random()<0.0009 && D.pulsos.length<30)
         D.pulsos.push({i:i,j:j,u:0,v:0.004+Math.random()*0.006});
     }
   }

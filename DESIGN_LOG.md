@@ -2677,3 +2677,16 @@ borran. Una sola fuente que mantener.
 El formato hereda el del documento de traspaso: índice fijo a la izquierda,
 columna de lectura a la derecha, tema claro y oscuro, y el índice marcando la
 sección visible.
+
+## Hero — ajustes a las opciones 2 y 4 (2 dic 2026)
+- Opción 2 (enjambre): los puntos ya no tienen todos el mismo calibre. La mayoría
+  son finos y unos pocos pesan de verdad; los grandes van algo más apagados para
+  que no se adelanten a la tipografía. Con el tamaño parejo la nube se leía como
+  ruido uniforme.
+- Opción 4 (red): la malla se reparte ahora en una nube elíptica centrada, no por
+  todo el rectángulo — antes se iba a los bordes y dejaba hueco el centro, justo
+  donde va el titular.
+- Opción 4: las conexiones ya no aparecen de golpe. Cada par guarda su avance y la
+  línea se traza de un nodo al otro, con la punta visible mientras llega; al
+  desacoplarse se retrae en vez de desaparecer. Los pulsos de dato solo viajan por
+  conexiones ya terminadas.
