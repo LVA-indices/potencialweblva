@@ -13,7 +13,7 @@
 *{box-sizing:border-box}
 body{margin:0; background:var(--navy); color:#fff; font-family:'DM Sans',system-ui,sans-serif}
 
-.opcion{position:relative; min-height:86vh; overflow:hidden; border-bottom:1px solid rgba(255,255,255,.10)}
+.opcion{position:relative; min-height:100vh; overflow:hidden; border-bottom:1px solid rgba(255,255,255,.10)}
 .opcion canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
 
 /* Velo que protege la lectura del centro sin apagar los bordes. */
@@ -32,7 +32,7 @@ body{margin:0; background:var(--navy); color:#fff; font-family:'DM Sans',system-
   font-size:13.5px; font-weight:400; letter-spacing:0; text-transform:none; color:#8FA6B3}
 
 .centro{
-  position:relative; z-index:2; min-height:86vh;
+  position:relative; z-index:2; min-height:100vh;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   text-align:center; padding:90px 24px 70px;
 }
@@ -161,7 +161,7 @@ function mareas(ctx,w,h,t){
     var base=suave(serie(N+120, rnd, 26), 3);
     var y0 = h*(0.52 + k*0.085);
     var amp = (1 - k*0.13) * h*0.10;
-    var vel = 0.10 + k*0.045;
+    var vel = 0.026 + k*0.011;
     var desfase = t*vel;
 
     ctx.beginPath();
@@ -172,7 +172,7 @@ function mareas(ctx,w,h,t){
       var sig=(i + Math.floor(desfase)+1) % base.length;
       var f=desfase%1;
       var v=base[idx]*(1-f)+base[sig]*f;
-      var onda=Math.sin(i*0.055 + t*0.006 + k)*0.25;
+      var onda=Math.sin(i*0.055 + t*0.0016 + k)*0.25;
       ctx.lineTo(x, y0 + (v/26)*amp + onda*amp - h*0.08);
     }
     ctx.lineTo(w,h); ctx.closePath();
@@ -206,14 +206,14 @@ function enjambre(ctx,w,h,t){
         /* Radios muy dispares: unos pocos se alejan mucho y dan la sensación
            de dispersión; la mayoría se queda cerca y sostiene la curva. */
         r: 8 + Math.pow(rnd(), 2.1)*150,
-        v: 0.003+rnd()*0.013, s: 0.8+rnd()*1.9
+        v: 0.0009+rnd()*0.0035, s: 0.8+rnd()*1.9
       };})
     };
   }
   var D=enjambreDatos, C=D.curva;
 
   function alturaEn(u){
-    var pos=(u*(C.length-80) + t*0.07) % (C.length-2);
+    var pos=(u*(C.length-80) + t*0.018) % (C.length-2);
     var i=Math.floor(pos), f=pos-i;
     return h*0.56 + ((C[i]*(1-f)+C[i+1]*f)/30)*h*0.16;
   }
@@ -256,8 +256,8 @@ function respiracion(ctx,w,h,t){
   var paso=w/N;
 
   for(var i=0;i<N;i++){
-    var idx=Math.floor(i + t*0.08) % (S.length-2);
-    var f=(i + t*0.08)%1;
+    var idx=Math.floor(i + t*0.020) % (S.length-2);
+    var f=(i + t*0.020)%1;
     var v=S[idx]*(1-f)+S[idx+1]*f;
     var vv=Math.abs(V[idx])/20;
 
@@ -278,8 +278,8 @@ function respiracion(ctx,w,h,t){
   /* Una línea de cierre que recorre la sesión. */
   ctx.beginPath();
   for(var j=0;j<=N;j++){
-    var id=Math.floor(j + t*0.08) % (S.length-2);
-    var ff=(j + t*0.08)%1;
+    var id=Math.floor(j + t*0.020) % (S.length-2);
+    var ff=(j + t*0.020)%1;
     var vz=S[id]*(1-ff)+S[id+1]*ff;
     var x=j*paso, y=h*0.52 + (vz/32)*h*0.15;
     j?ctx.lineTo(x,y):ctx.moveTo(x,y);
