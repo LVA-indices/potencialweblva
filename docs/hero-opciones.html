@@ -446,10 +446,12 @@ function red(ctx,w,h,t){
       /* al cerrarse, el nodo de llegada se enciende un instante */
       if(lazo.p>=1 && !lazo.hecho){ lazo.hecho=1; lazo.chispa=1; }
       if(lazo.chispa>0){
-        ctx.beginPath(); ctx.arc(B.x,B.y,2+lazo.chispa*7,0,6.2832);
-        ctx.fillStyle='rgba(180,236,250,'+(lazo.chispa*0.30).toFixed(3)+')';
+        /* Apenas un realce del nodo al cerrarse el enlace. Con halo grande
+           y brillante se leía como fuegos artificiales. */
+        ctx.beginPath(); ctx.arc(B.x,B.y,1.6+lazo.chispa*2.6,0,6.2832);
+        ctx.fillStyle='rgba(180,236,250,'+(lazo.chispa*0.13).toFixed(3)+')';
         ctx.fill();
-        lazo.chispa-=0.05;
+        lazo.chispa-=0.075;
       }
 
       /* La punta que avanza se ve, como si el dato estuviera llegando. */

@@ -2730,3 +2730,8 @@ sección visible.
 - Líneas, nodos, punta, destello y pulsos suben alrededor de un tercio. Solo
   los alfas de dibujo: el umbral que decide qué pares se conectan se deja
   igual, para no cambiar la densidad de la red al tocar el brillo.
+
+## Hero opción 4 — el destello, más discreto (2 dic 2026)
+- El realce del nodo al cerrarse un enlace baja a menos de la mitad de brillo,
+  con halo mucho más chico y apagado más rápido. Como estaba, se leía como
+  fuegos artificiales en vez de como una conexión que se completa.
