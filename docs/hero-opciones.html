@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Hero — tres alternativas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--navy:#0B1E2F; --teal:#02A9C3; --teal-l:#2FC3E3; --yellow:#FFD816;}
+*{box-sizing:border-box}
+body{margin:0; background:var(--navy); color:#fff; font-family:'DM Sans',system-ui,sans-serif}
+
+.opcion{position:relative; min-height:86vh; overflow:hidden; border-bottom:1px solid rgba(255,255,255,.10)}
+.opcion canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+
+/* Velo que protege la lectura del centro sin apagar los bordes. */
+.opcion::after{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse 70% 58% at 50% 46%,
+    rgba(11,30,47,.82) 0%, rgba(11,30,47,.55) 42%, rgba(11,30,47,0) 78%);
+}
+
+.rotulo{
+  position:absolute; top:22px; left:24px; z-index:3;
+  font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--teal-l);
+}
+.rotulo b{display:block; margin-top:5px; font-family:'DM Sans',sans-serif;
+  font-size:13.5px; font-weight:400; letter-spacing:0; text-transform:none; color:#8FA6B3}
+
+.centro{
+  position:relative; z-index:2; min-height:86vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:90px 24px 70px;
+}
+.centro h1{
+  margin:0 0 18px; font-size:clamp(30px,3.6vw,52px); font-weight:600;
+  line-height:1.18; letter-spacing:-.022em; max-width:17ch;
+}
+.centro p{
+  margin:0; font-size:clamp(17px,1.5vw,20px); line-height:1.6;
+  color:#C4D2DA; max-width:46ch;
+}
+.cifras{
+  display:flex; gap:clamp(26px,5vw,70px); margin-top:52px; flex-wrap:wrap; justify-content:center;
+}
+.cifra b{display:block; font-size:clamp(20px,2vw,28px); font-weight:600; color:var(--teal-l)}
+.cifra span{font-size:13px; color:#8FA6B3}
+</style>
+</head>
+<body>
+
+<section class="opcion">
+  <canvas data-hero="mareas"></canvas>
+  <div class="rotulo">Opción 1<b>Mareas de spread</b></div>
+  <div class="centro">
+    <h1>La mejor versión de la información. Más de 20 años entregándola.</h1>
+    <p>Somos la plataforma que más de 120 gestoras en Chile, Colombia, México y Perú eligen para distribuir, invertir y cumplir.</p>
+    <div class="cifras">
+      <div class="cifra"><b>+11.000 IRF</b><span>Valorizados cada día</span></div>
+      <div class="cifra"><b>+1.400 BMKs</b><span>De renta fija local</span></div>
+      <div class="cifra"><b>+120 gestoras</b><span>Operando sobre nuestra data</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="opcion">
+  <canvas data-hero="enjambre"></canvas>
+  <div class="rotulo">Opción 2<b>Enjambre de precios</b></div>
+  <div class="centro">
+    <h1>La mejor versión de la información. Más de 20 años entregándola.</h1>
+    <p>Somos la plataforma que más de 120 gestoras en Chile, Colombia, México y Perú eligen para distribuir, invertir y cumplir.</p>
+    <div class="cifras">
+      <div class="cifra"><b>+11.000 IRF</b><span>Valorizados cada día</span></div>
+      <div class="cifra"><b>+1.400 BMKs</b><span>De renta fija local</span></div>
+      <div class="cifra"><b>+120 gestoras</b><span>Operando sobre nuestra data</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="opcion">
+  <canvas data-hero="respiracion"></canvas>
+  <div class="rotulo">Opción 3<b>Respiración del mercado</b></div>
+  <div class="centro">
+    <h1>La mejor versión de la información. Más de 20 años entregándola.</h1>
+    <p>Somos la plataforma que más de 120 gestoras en Chile, Colombia, México y Perú eligen para distribuir, invertir y cumplir.</p>
+    <div class="cifras">
+      <div class="cifra"><b>+11.000 IRF</b><span>Valorizados cada día</span></div>
+      <div class="cifra"><b>+1.400 BMKs</b><span>De renta fija local</span></div>
+      <div class="cifra"><b>+120 gestoras</b><span>Operando sobre nuestra data</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+'use strict';
+
+/* Las tres se alimentan del mismo sitio: un paseo aleatorio con volatilidad
+   agrupada, que es como se mueven los precios de verdad. Por eso el dibujo no
+   se siente de reloj: tiene tramos tranquilos y tramos nerviosos. */
+function semilla(s){
+  return function(){ s|=0; s=s+0x6D2B79F5|0;
+    var t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296; };
+}
+function serie(n, rnd, vol){
+  var v=[], x=0, sigma=vol;
+  for(var i=0;i<n;i++){
+    sigma = sigma*0.94 + (rnd()*vol*0.6)*0.06;        /* la volatilidad se agrupa */
+    x += (rnd()-0.5)*sigma - x*0.012;                  /* y revierte a la media */
+    v.push(x);
+  }
+  return v;
+}
+function suave(v, k){
+  var o=v.slice();
+  for(var p=0;p<k;p++) for(var i=1;i<o.length-1;i++) o[i]=(o[i-1]+o[i]*2+o[i+1])/4;
+  return o;
+}
+
+var quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function montar(c, dibujo){
+  var ctx=c.getContext('2d'), w=0, h=0, dpr=Math.min(devicePixelRatio||1, 2);
+  function medir(){
+    var r=c.getBoundingClientRect();
+    w=r.width; h=r.height;
+    c.width=w*dpr; c.height=h*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  medir(); addEventListener('resize', medir);
+
+  var visible=true;
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(function(e){ visible=e[0].isIntersecting; },{threshold:0})
+      .observe(c);
+  }
+
+  var t=0;
+  (function paso(){
+    if (visible){ ctx.clearRect(0,0,w,h); dibujo(ctx,w,h,t); }
+    t += quieto ? 0 : 1;
+    requestAnimationFrame(paso);
+  })();
+}
+
+/* ---------------------------------------------------------------
+   1 · MAREAS DE SPREAD
+   Capas de área que avanzan a distinta velocidad, como la profundidad
+   de un libro de órdenes. Nada de líneas duras: todo es relleno con
+   transparencia, y el conjunto respira.
+   --------------------------------------------------------------- */
+function mareas(ctx,w,h,t){
+  var CAPAS=5, N=160;
+  for(var k=0;k<CAPAS;k++){
+    var rnd=semilla(1000+k*77);
+    var base=suave(serie(N+120, rnd, 26), 3);
+    var y0 = h*(0.52 + k*0.085);
+    var amp = (1 - k*0.13) * h*0.10;
+    var vel = 0.10 + k*0.045;
+    var desfase = t*vel;
+
+    ctx.beginPath();
+    ctx.moveTo(0,h);
+    for(var i=0;i<=N;i++){
+      var x=i/N*w;
+      var idx=(i + Math.floor(desfase)) % base.length;
+      var sig=(i + Math.floor(desfase)+1) % base.length;
+      var f=desfase%1;
+      var v=base[idx]*(1-f)+base[sig]*f;
+      var onda=Math.sin(i*0.055 + t*0.006 + k)*0.25;
+      ctx.lineTo(x, y0 + (v/26)*amp + onda*amp - h*0.08);
+    }
+    ctx.lineTo(w,h); ctx.closePath();
+
+    var g=ctx.createLinearGradient(0,y0-amp,0,h);
+    var a=0.16 - k*0.022;
+    g.addColorStop(0,'rgba(47,195,227,'+a.toFixed(3)+')');
+    g.addColorStop(1,'rgba(2,169,195,0)');
+    ctx.fillStyle=g; ctx.fill();
+
+    ctx.strokeStyle='rgba(102,212,236,'+(0.22-k*0.035).toFixed(3)+')';
+    ctx.lineWidth=1; ctx.stroke();
+  }
+}
+
+/* ---------------------------------------------------------------
+   2 · ENJAMBRE DE PRECIOS
+   Cada punto tiene su sitio en una curva, pero se aparta y vuelve.
+   La serie entera se desplaza despacio: el precio sigue su camino y
+   la nube lo acompaña con retraso.
+   --------------------------------------------------------------- */
+var enjambreDatos=null;
+function enjambre(ctx,w,h,t){
+  var N=1100;
+  if(!enjambreDatos){
+    var rnd=semilla(4242);
+    enjambreDatos={
+      curva: suave(serie(300, rnd, 30), 4),
+      p: Array.from({length:N}, function(){ return {
+        u: rnd(), fase: rnd()*Math.PI*2,
+        /* Radios muy dispares: unos pocos se alejan mucho y dan la sensación
+           de dispersión; la mayoría se queda cerca y sostiene la curva. */
+        r: 8 + Math.pow(rnd(), 2.1)*150,
+        v: 0.003+rnd()*0.013, s: 0.8+rnd()*1.9
+      };})
+    };
+  }
+  var D=enjambreDatos, C=D.curva;
+
+  function alturaEn(u){
+    var pos=(u*(C.length-80) + t*0.07) % (C.length-2);
+    var i=Math.floor(pos), f=pos-i;
+    return h*0.56 + ((C[i]*(1-f)+C[i+1]*f)/30)*h*0.16;
+  }
+
+  /* El rastro de la serie, muy tenue: da sentido a la nube. */
+  ctx.beginPath();
+  for(var i=0;i<=120;i++){ var u=i/120, x=u*w, y=alturaEn(u);
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+  ctx.strokeStyle='rgba(47,195,227,.30)'; ctx.lineWidth=1.6; ctx.stroke();
+
+  for(var k=0;k<D.p.length;k++){
+    var p=D.p[k];
+    var x=p.u*w;
+    var y=alturaEn(p.u);
+    var ang=t*p.v+p.fase;
+    var dx=Math.cos(ang)*p.r;
+    var dy=Math.sin(ang*1.3)*p.r*0.55;
+    var d=Math.hypot(dx,dy)/p.r;
+    ctx.beginPath();
+    ctx.arc(x+dx, y+dy, p.s, 0, 6.2832);
+    ctx.fillStyle='rgba(102,212,236,'+(0.72*(1-d*0.45)).toFixed(3)+')';
+    ctx.fill();
+  }
+}
+
+/* ---------------------------------------------------------------
+   3 · RESPIRACIÓN DEL MERCADO
+   Columnas verticales tenues, como un gráfico de barras desenfocado,
+   que suben y bajan con la serie y se desvanecen por los bordes.
+   Alude al ritmo de la sesión sin dibujar un gráfico literal.
+   --------------------------------------------------------------- */
+var respDatos=null;
+function respiracion(ctx,w,h,t){
+  var N=90;
+  if(!respDatos){
+    var rnd=semilla(9090);
+    respDatos={ s: suave(serie(420, rnd, 32), 2), vol: suave(serie(420, semilla(31), 20), 3) };
+  }
+  var S=respDatos.s, V=respDatos.vol;
+  var paso=w/N;
+
+  for(var i=0;i<N;i++){
+    var idx=Math.floor(i + t*0.08) % (S.length-2);
+    var f=(i + t*0.08)%1;
+    var v=S[idx]*(1-f)+S[idx+1]*f;
+    var vv=Math.abs(V[idx])/20;
+
+    var cx=i*paso+paso/2;
+    var alto=(0.10 + vv*0.42) * h * 0.42;
+    var cy=h*0.52 + (v/32)*h*0.15;
+
+    /* Más opaco al centro de la columna y transparente en las puntas. */
+    var g=ctx.createLinearGradient(0, cy-alto, 0, cy+alto);
+    var a=0.30*(1 - Math.abs(cx/w-0.5)*0.9);
+    g.addColorStop(0,'rgba(2,169,195,0)');
+    g.addColorStop(0.5,'rgba(102,212,236,'+a.toFixed(3)+')');
+    g.addColorStop(1,'rgba(2,169,195,0)');
+    ctx.fillStyle=g;
+    ctx.fillRect(cx-paso*0.30, cy-alto, paso*0.60, alto*2);
+  }
+
+  /* Una línea de cierre que recorre la sesión. */
+  ctx.beginPath();
+  for(var j=0;j<=N;j++){
+    var id=Math.floor(j + t*0.08) % (S.length-2);
+    var ff=(j + t*0.08)%1;
+    var vz=S[id]*(1-ff)+S[id+1]*ff;
+    var x=j*paso, y=h*0.52 + (vz/32)*h*0.15;
+    j?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  }
+  ctx.strokeStyle='rgba(232,246,250,.26)'; ctx.lineWidth=1.2; ctx.stroke();
+}
+
+var motores={mareas:mareas, enjambre:enjambre, respiracion:respiracion};
+document.querySelectorAll('canvas[data-hero]').forEach(function(c){
+  montar(c, motores[c.getAttribute('data-hero')]);
+});
+}());
+</script>
+
+</body>
+</html>

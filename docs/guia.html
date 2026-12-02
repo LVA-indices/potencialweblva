@@ -135,6 +135,9 @@ figcaption{
 .estado td{padding:10px 0; border-bottom:1px solid var(--rule-soft); font-size:15px}
 .estado tr:last-child td{border-bottom:0}
 .estado td:last-child{text-align:right; white-space:nowrap; padding-left:14px; font-size:13.5px}
+/* La tabla de límites tiene una sola celda por fila, y esa celda es también la
+   última: sin esto se alineaba a la derecha. */
+.estado td:only-child{text-align:left; white-space:normal; padding-left:0; font-size:15px}
 .campos{border-collapse:collapse; width:100%; margin:0 0 15px; font-size:14px}
 .campos td{padding:8px 12px 8px 0; border-bottom:1px solid var(--rule-soft); vertical-align:top}
 .campos td:first-child{white-space:nowrap; width:1%}
@@ -150,6 +153,12 @@ figcaption{
   border-radius:8px; font-size:14.5px; line-height:1.6;
 }
 .nota p{margin:0; max-width:62ch}
+/* Para la frase que cierra una idea: más presencia que una nota al paso. */
+.nota--fuerte{
+  padding:18px 22px; font-size:16.5px; line-height:1.55;
+  border-left:3px solid var(--accent); border-radius:0 8px 8px 0;
+}
+.nota--fuerte p{color:var(--ink)}
 .nota p + p{margin-top:8px}
 
 /* ---------- pie ---------- */
@@ -459,8 +468,10 @@ figcaption{
       cuando haya decenas de posts; y recibir el formulario sin depender de
       nadie.</p>
 
-      <p>Nada de eso es imprescindible para lanzar. Es la diferencia entre
-      <strong>publicar</strong> y <strong>administrar</strong>.</p>
+      <div class="nota nota--fuerte">
+        <p>Nada de eso es imprescindible para lanzar. Es la diferencia entre
+        <strong>publicar</strong> y <strong>administrar</strong>.</p>
+      </div>
     </section>
 
     <section id="rehacer">
