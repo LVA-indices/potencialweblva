@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Web LVA 2026 — guía</title>
+<link rel="icon" type="image/svg+xml" href="../assets/iso_lva.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Paleta y tipografía del sitio: esta guía habla del mismo proyecto, no
+   debería parecer un documento de otro sitio. */
+:root{
+  --navy:#0B1E2F;  --navy-mid:#173A50;  --navy-soft:#122B41;
+  --paper:#FFFFFF; --paper-tint:#F4F7F8;
+  --teal:#2FC3E3;  --teal-deep:#056E80;
+  --yellow:#FFD816;
+  --tinta:#13212C; --tinta-suave:#4A5A66; --tenue:#7B939F;
+  --linea:#E2E9EC;
+  --max:860px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper-tint); color:var(--tinta);
+  font-family:'DM Sans',system-ui,-apple-system,sans-serif;
+  font-size:17px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- cabecera ---------- */
+.cab{background:var(--navy); color:#fff; padding:44px 24px 40px}
+.cab__in{max-width:var(--max); margin:0 auto}
+.cab img{height:26px; display:block; margin-bottom:26px}
+.cab h1{margin:0 0 8px; font-size:clamp(28px,4vw,40px); line-height:1.15; font-weight:600; letter-spacing:-.02em}
+.cab p{margin:0; color:#9FB4C0; font-size:16px; max-width:52ch}
+
+/* ---------- estructura ---------- */
+main{max-width:var(--max); margin:0 auto; padding:0 24px 72px}
+section{padding:40px 0; border-bottom:1px solid var(--linea)}
+section:last-child{border-bottom:0}
+h2{
+  margin:0 0 20px; font-size:13px; font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--teal-deep);
+}
+h3{margin:30px 0 10px; font-size:19px; font-weight:700; letter-spacing:-.01em}
+h3:first-of-type{margin-top:0}
+p{margin:0 0 14px; max-width:68ch}
+ul,ol{margin:0 0 14px; padding-left:22px; max-width:66ch}
+li{margin-bottom:7px}
+strong{font-weight:700}
+a{color:var(--teal-deep)}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.88em;
+  background:#E8EFF1; padding:2px 6px; border-radius:5px; color:#2A4552;
+}
+
+/* ---------- acceso: lo primero que alguien necesita ---------- */
+.acceso{
+  display:flex; flex-wrap:wrap; gap:4px 34px; align-items:baseline;
+  margin:0 0 24px; padding:18px 22px;
+  background:var(--navy-soft); border-radius:12px; color:#fff;
+}
+.acceso__e{font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--teal); display:block; margin-bottom:3px}
+.acceso a{color:#fff; font-weight:600; word-break:break-all}
+.acceso b{font-family:ui-monospace,Menlo,monospace; font-weight:600; font-size:16px}
+
+/* ---------- capturas ---------- */
+figure{margin:22px 0 26px}
+figure img{
+  width:100%; display:block; border-radius:10px;
+  border:1px solid var(--linea); box-shadow:0 10px 30px rgba(11,30,47,.10);
+}
+figcaption{margin-top:9px; font-size:13.5px; color:var(--tenue); max-width:60ch}
+
+/* ---------- estado ---------- */
+table{border-collapse:collapse; width:100%; margin:4px 0 14px; font-size:16px}
+td{padding:11px 0; border-bottom:1px solid var(--linea); vertical-align:top}
+td:last-child{text-align:right; white-space:nowrap; padding-left:16px}
+.si{color:#0E8A62; font-weight:600}
+.no{color:#C0392B; font-weight:600}
+
+/* ---------- avisos ---------- */
+.nota{
+  margin:18px 0; padding:15px 18px; background:#fff;
+  border-left:3px solid var(--teal); border-radius:0 9px 9px 0;
+  font-size:15.5px; color:var(--tinta-suave);
+}
+.nota strong{color:var(--tinta)}
+.ojo{border-left-color:var(--yellow)}
+
+.pie{max-width:var(--max); margin:0 auto; padding:0 24px 56px; color:var(--tenue); font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="cab">
+  <div class="cab__in">
+    <img src="../assets/brand/logos/lva-logo-white.svg" alt="LVA Índices">
+    <h1>Web LVA 2026</h1>
+    <p>Dónde está el sitio, cómo publicar en el blog y qué falta por conectar.</p>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <h2>Sitio web</h2>
+
+  <div class="acceso">
+    <div><span class="acceso__e">URL</span>
+      <a href="https://lva-indices.github.io/potencialweblva/">lva-indices.github.io/potencialweblva/</a></div>
+    <div><span class="acceso__e">Contraseña</span><b>Prueba2026</b></div>
+  </div>
+
+  <p><strong>Estructura:</strong></p>
+  <ul>
+    <li>Portada</li>
+    <li>Agenda tu demo</li>
+    <li>Acceso clientes</li>
+    <li>Blog y un artículo de ejemplo</li>
+  </ul>
+
+  <figure>
+    <img src="img/candado.jpg" alt="Pantalla de contraseña del sitio">
+    <figcaption>Lo primero que aparece al entrar.</figcaption>
+  </figure>
+
+  <div class="nota">
+    <p style="margin:0">El candado y la contraseña que dejé <strong>no son seguridad real</strong>:
+    están en el código de la página. Solo evitan que el sitio quede a la vista
+    pública. El sitio hoy <strong>no aparece en Google</strong> (no indexa).</p>
+  </div>
+</section>
+
+<section>
+  <h2>Editor del blog</h2>
+
+  <div class="acceso">
+    <div><span class="acceso__e">URL</span>
+      <a href="https://lva-indices.github.io/potencialweblva/editor/">lva-indices.github.io/potencialweblva/editor/</a></div>
+    <div><span class="acceso__e">Contraseña</span><b>Prueba2026</b></div>
+  </div>
+
+  <figure>
+    <img src="img/editor.jpg" alt="El editor con un post a medio escribir">
+    <figcaption>Se escribe encima de la página real: lo que ves es el post publicado.</figcaption>
+  </figure>
+
+  <h3>Conexión (solo la primera vez)</h3>
+
+  <p>Para postear hay que usar una credencial de GitHub. Se pide solo una vez y
+  queda en tu navegador.</p>
+
+  <ol>
+    <li>Clic en el botón <strong>Publicar</strong>; el editor te lleva a crearla en GitHub.</li>
+    <li><strong>Resource owner:</strong> LVA-indices (no tu usuario).</li>
+    <li><strong>Repository access:</strong> <em>Only select repositories</em> → potencialweblva.</li>
+    <li><strong>Permissions ▸ Repository permissions ▸ Contents:</strong> <em>Read and write</em>.</li>
+    <li>Copia el token y pégalo en el editor.</li>
+  </ol>
+
+  <figure>
+    <img src="img/conectar.jpg" alt="Panel de conexión con los cuatro pasos">
+    <figcaption>El editor trae los pasos y el enlace directo a GitHub.</figcaption>
+  </figure>
+
+  <div class="nota ojo">
+    <p style="margin:0 0 8px">Si sale <strong>«Generate token and request access»</strong>, la
+    organización exige que un administrador lo apruebe. Mientras tanto sirve un
+    <em>token clásico</em> (<code>github.com/settings/tokens</code>) con ámbito
+    <code>repo</code>. Ponle caducidad corta.</p>
+    <p style="margin:0">Es provisional: con servidor propio esto se reemplaza por un login normal.</p>
+  </div>
+
+  <h3>Publicar un post</h3>
+
+  <ul>
+    <li><strong>+ Nuevo post</strong> deja el editor en blanco.</li>
+    <li><strong>Título, fecha y autor:</strong> clic encima y escribir.</li>
+    <li><strong>Portada:</strong> imagen, video o enlace de YouTube. Si es imagen,
+      <strong>arrástrala</strong> para elegir qué parte se ve.</li>
+    <li><strong>Edición de texto:</strong> selecciona texto para usar negrita, enlaces o encabezados.</li>
+    <li><strong>Publicar</strong> pide el resumen para Google, ya propuesto y editable. Es obligatorio.</li>
+  </ul>
+
+  <figure>
+    <img src="img/publicar.jpg" alt="Ventana de publicar con el resumen para Google y la etiqueta">
+    <figcaption>El resumen llega escrito desde tu primer párrafo. Se puede reescribir.</figcaption>
+  </figure>
+
+  <p>El post aparece en el blog en <strong>1 o 2 minutos</strong>.</p>
+
+  <h3>Quitar un post</h3>
+
+  <p>Desde el botón <strong>Entradas</strong>.</p>
+
+  <figure>
+    <img src="img/entradas.jpg" alt="Panel de entradas publicadas con el botón de quitar">
+    <figcaption>Lista lo que hay publicado y lo quita del blog.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Qué funciona hoy y qué no</h2>
+  <table>
+    <tr><td>Navegar el sitio completo</td><td class="si">✓</td></tr>
+    <tr><td>Publicar y borrar posts</td><td class="si">✓</td></tr>
+    <tr><td>Correos del pie (<code>comercial@</code>, <code>soporte@</code>)</td><td class="si">✓ enlaces normales</td></tr>
+    <tr><td><strong>Formulario de demo</strong></td><td class="no">✗ no envía</td></tr>
+    <tr><td><strong>Acceso clientes</strong></td><td class="no">✗ sin autenticación</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Pendientes</h2>
+
+  <h3>Formulario request demo</h3>
+  <p>Está terminado —valida, avisa de lo que falta, confirma—. Falta
+  <strong>a dónde manda los datos</strong>.</p>
+
+  <p><strong>No se puede resolver en GitHub Pages:</strong> solo entrega
+  archivos, no ejecuta nada. Un formulario necesita algo que reciba.</p>
+
+  <p><strong>Lo que ya existe en LVA:</strong> web.lvaindices.com envía su
+  formulario a un punto propio dentro del mismo servidor
+  (<code>/api/request_demo</code>), y Elevest tiene el suyo con <em>Solicitar
+  Demo</em> entre sus asuntos. <strong>Esas solicitudes ya entran al sistema de
+  tickets.</strong></p>
+
+  <p><strong>Qué pedir a IT:</strong> que ese mismo punto acepte llamadas desde
+  el dominio nuevo. Nada que construir. Detalle técnico en
+  <code>docs/encargo-formulario-demo.md</code>.</p>
+
+  <p><strong>Qué no hacer:</strong> conectarlo a un servicio externo de
+  formularios. Los datos de cada solicitud pasarían por una empresa ajena sin
+  garantías contractuales, y sería un segundo camino para lo que ya está
+  resuelto.</p>
+
+  <h3>Acceso clientes</h3>
+  <p>La pantalla está diseñada y funciona como interfaz: campos, validación,
+  mensajes. <strong>Falta conectarla con la autenticación real</strong>, que
+  vive del lado del servidor y es de IT.</p>
+  <p>Hoy el botón no entra a ninguna parte, a propósito.</p>
+
+  <h3>Dónde vivirá el sitio</h3>
+  <p>De eso dependen el <strong>formulario demo</strong>, el <strong>acceso de
+  clientes</strong> y el <strong>login del editor del blog</strong>.</p>
+  <p>La mudanza en sí es copiar archivos —es HTML, CSS y JavaScript, sin nada
+  que compilar—. Está detallada en <code>docs/migrar-el-sitio.md</code>, en el
+  repositorio.</p>
+</section>
+
+<section>
+  <h2>Antes de lanzar</h2>
+  <p>Tres cosas son provisionales y hay que revertirlas:</p>
+  <ol>
+    <li><strong>Quitar el candado.</strong> Mientras esté, nadie entra sin la contraseña.</li>
+    <li><strong>Dejar que Google lo vea.</strong> Hoy un <code>robots.txt</code> pide
+      no indexar nada y cada página lleva una etiqueta <code>noindex</code>.
+      <em>(Acceso clientes lleva el suyo desde antes, a propósito: esa se queda fuera.)</em></li>
+    <li><strong>Conectar el formulario</strong>, o el botón principal del sitio no lleva a nada.</li>
+  </ol>
+  <div class="nota">
+    <p style="margin:0">Quitar el <code>noindex</code> no indexa el sitio al
+    instante: Google tiene que volver a pasar y puede tardar días o semanas. Si
+    hay fecha de lanzamiento, conviene quitarlo antes y pedir la indexación
+    desde Search Console.</p>
+  </div>
+</section>
+
+</main>
+
+<p class="pie">Web LVA 2026 · rama <code>PruebaUI</code> · documentación completa en <code>docs/</code></p>
+
+</body>
+</html>

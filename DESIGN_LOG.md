@@ -2649,3 +2649,19 @@ texto se partía en dos líneas, el botón pasaba a 62px y empujaba la barra de 
 a 86 — el alto con el que están calculadas las anclas de las secciones. Se
 resuelve impidiendo el salto de línea. Comprobado a 1440, 1200, 1100, 1000 y
 960: la barra se queda en 79 y nada desborda.
+
+### La guía del equipo, como página
+
+El documento para quien recibe el sitio pasa a ser una página en el repo:
+`docs/guia.html`. Misma paleta y tipografía que el sitio —habla del mismo
+proyecto, no debería parecer un documento de otro—, con las capturas que hacían
+falta: el candado, el editor, el panel de conexión, la ventana de publicar y el
+de entradas.
+
+Las capturas están tomadas del editor real a 1024px, no son montajes.
+
+**Va sin candado, con URL pública**, para poder mandar el enlace. Lleva
+`noindex` para que no aparezca en Google. Ojo con una consecuencia: **la
+contraseña del sitio está escrita ahí**, así que quien tenga el enlace de la
+guía entra también al sitio. Es coherente con que el candado nunca fue
+seguridad, pero conviene saberlo antes de difundir el enlace.
