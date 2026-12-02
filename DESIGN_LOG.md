@@ -2713,3 +2713,15 @@ sección visible.
   cerrar el cuadro se eligen al azar, sin que dos nuevas compartan nodo.
 - Cada línea nace además en uno de sus dos extremos, echado a suerte. Si todas
   salen del nodo de índice menor, el tejido se lee ordenado y falso.
+
+## Hero opción 4 — más rápida y más neuronal (2 dic 2026)
+- Los enlaces se arquean en vez de ir rectos, con curvatura fija por par. Una
+  malla de rectas se lee como un diagrama técnico, no como algo vivo.
+- Al cerrarse un enlace, el nodo de llegada se enciende un instante.
+- Ritmo: cada línea tarda ahora alrededor de un segundo, no cuatro; el ciclo de
+  armado y desarmado baja a unos 25 s, con más líneas en obra a la vez.
+- Los nodos se mueven de verdad: la deriva anterior daba una vuelta cada cinco
+  minutos y parecían clavados. Ahora llevan además un segundo balanceo de
+  frecuencia que no encaja con el primero, para que el recorrido no sea una
+  elipse repitiéndose.
+- Menos etérea: líneas, nodos y pulsos con más presencia.

@@ -327,8 +327,13 @@ function red(ctx,w,h,t){
         y: 0.5 + Math.sin(ang)*rad*0.42,
         /* deriva propia, lentísima y distinta en cada uno */
         a:rnd()*6.283, b:rnd()*6.283,
-        va:0.00018+rnd()*0.00042, vb:0.00016+rnd()*0.00040,
-        amp:0.02+rnd()*0.055,
+        /* Deriva de verdad: antes daba una vuelta cada cinco minutos y los
+           nodos parecían clavados. */
+        va:0.0013+rnd()*0.0026, vb:0.0011+rnd()*0.0024,
+        /* Un segundo balanceo, de frecuencia que no encaja con el primero,
+           para que el recorrido no sea una elipse repitiéndose. */
+        c:rnd()*6.283, vc:0.0031+rnd()*0.0047, amp2:0.004+rnd()*0.011,
+        amp:0.03+rnd()*0.07,
         r: 0.9 + Math.pow(rnd(),2.6)*3.4,     /* unos pocos pesan más */
         f:rnd()*6.283
       });
@@ -347,12 +352,12 @@ function red(ctx,w,h,t){
   D.reg = D.reg===undefined ? crudo : D.reg + (crudo-D.reg)*0.012;
   var reg = D.reg;
 
-  /* Encima del régimen hay una marea muy lenta (~90 s de ida y vuelta; t
-     cuenta cuadros, no milisegundos):
+  /* Encima del régimen hay una marea (~25 s de ida y vuelta; t cuenta
+     cuadros, no milisegundos):
      la red se teje entera y después se deshace, y vuelve a empezar. La marea
      decide CUÁNTAS conexiones se sostienen, no cuáles son posibles — si toca
      la geometría, con marea baja la red directamente no llega a formarse. */
-  var marea = 0.5 - 0.5*Math.cos(t*0.0016);
+  var marea = 0.5 - 0.5*Math.cos(t*0.0040);
   var TECHO = Math.round(6 + marea*150);
 
   /* posiciones */
@@ -360,8 +365,9 @@ function red(ctx,w,h,t){
   for(var i=0;i<N.length;i++){
     var p=N[i];
     P.push({
-      x:(p.x + Math.cos(p.a + t*p.va)*p.amp)*w,
-      y:(p.y + Math.sin(p.b + t*p.vb)*p.amp*1.25)*h,
+      x:(p.x + Math.cos(p.a + t*p.va)*p.amp + Math.sin(p.c + t*p.vc)*p.amp2)*w,
+      y:(p.y + Math.sin(p.b + t*p.vb)*p.amp*1.25
+             + Math.cos(p.c*1.7 + t*p.vc*0.8)*p.amp2)*h,
       r:p.r, f:p.f
     });
   }
@@ -373,7 +379,7 @@ function red(ctx,w,h,t){
   /* La red se teje de a poco: solo unas pocas líneas pueden estar trazándose
      a la vez, las demás esperan turno. Si todas arrancan juntas, lo que se ve
      es un fundido con la malla ya entera, no una malla formándose. */
-  var CUPO=16, creciendo=0, soltando=0;
+  var CUPO=26, creciendo=0, soltando=0;
   var ocupado={};              /* nodos que ya tienen una línea en obra */
   D.lazos.forEach(function(l,k){
     if(l.p>0 && l.p<1){
@@ -400,7 +406,7 @@ function red(ctx,w,h,t){
         /* se deshace de a una también: el resto aguanta su turno */
         if(!lazo.suelta && soltando<CUPO){ lazo.suelta=true; soltando++; }
         if(lazo.suelta){
-          lazo.p-=lazo.vel*0.8;
+          lazo.p-=lazo.vel*0.7;
           if(lazo.p<=0){ D.lazos.delete(clave); continue; }
         }
       } else {
@@ -418,7 +424,7 @@ function red(ctx,w,h,t){
           lazo.suelta=true; soltando++;
         }
         if(lazo.suelta){
-          lazo.p-=lazo.vel*0.8;
+          lazo.p-=lazo.vel*0.7;
           if(lazo.p<=0){ D.lazos.delete(clave); continue; }
         } else if(lazo.p<1) lazo.p=Math.min(1, lazo.p+lazo.vel);
       }
@@ -429,20 +435,42 @@ function red(ctx,w,h,t){
       /* Cada línea nace en uno de sus dos extremos, echado a suerte: si todas
          salen del nodo de índice menor, el tejido se lee ordenado y falso. */
       var A = lazo.dir ? P[j] : P[i], B = lazo.dir ? P[i] : P[j];
-      var px=A.x+(B.x-A.x)*e;
-      var py=A.y+(B.y-A.y)*e;
-      ctx.strokeStyle='rgba(102,212,236,'+(a*e).toFixed(3)+')';
-      ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(px,py); ctx.stroke();
+
+      /* El enlace se arquea en vez de ir recto: una malla de rectas se lee
+         como un diagrama técnico, no como algo vivo. La curvatura es fija por
+         par (sale de la clave), así no tiembla de un cuadro a otro. */
+      var mx=(A.x+B.x)/2, my=(A.y+B.y)/2;
+      var arco=((clave%17)/17-0.5)*0.34;
+      var cx=mx-(B.y-A.y)*arco, cy=my+(B.x-A.x)*arco;
+      var px=A.x, py=A.y;
+      ctx.strokeStyle='rgba(102,212,236,'+(a*e*1.3).toFixed(3)+')';
+      ctx.beginPath(); ctx.moveTo(A.x,A.y);
+      for(var u=1;u<=10;u++){
+        var q=e*u/10, r=1-q;
+        px=r*r*A.x+2*r*q*cx+q*q*B.x;
+        py=r*r*A.y+2*r*q*cy+q*q*B.y;
+        ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+
+      /* al cerrarse, el nodo de llegada se enciende un instante */
+      if(lazo.p>=1 && !lazo.hecho){ lazo.hecho=1; lazo.chispa=1; }
+      if(lazo.chispa>0){
+        ctx.beginPath(); ctx.arc(B.x,B.y,2+lazo.chispa*7,0,6.2832);
+        ctx.fillStyle='rgba(180,236,250,'+(lazo.chispa*0.22).toFixed(3)+')';
+        ctx.fill();
+        lazo.chispa-=0.05;
+      }
 
       /* La punta que avanza se ve, como si el dato estuviera llegando. */
       if(lazo.p<1 && lazo.p>0.04){
         ctx.beginPath(); ctx.arc(px,py,1.1,0,6.2832);
-        ctx.fillStyle='rgba(232,246,250,'+(a*0.95).toFixed(3)+')'; ctx.fill();
+        ctx.fillStyle='rgba(232,246,250,'+(a*1.5).toFixed(3)+')'; ctx.fill();
       }
 
       /* y de vez en cuando viaja un dato por una conexión ya hecha */
-      if(lazo.p>=1 && a>0.40 && Math.random()<0.0009 && D.pulsos.length<30)
-        D.pulsos.push({i:i,j:j,u:0,v:0.004+Math.random()*0.006});
+      if(lazo.p>=1 && a>0.34 && Math.random()<0.004 && D.pulsos.length<40)
+        D.pulsos.push({i:i,j:j,u:0,v:0.012+Math.random()*0.016});
     }
   }
 
@@ -455,7 +483,7 @@ function red(ctx,w,h,t){
     var na=cl>>8, nb=cl&255;
     if(ocupado[na] || ocupado[nb]) continue;
     ocupado[na]=1; ocupado[nb]=1;
-    D.lazos.set(cl, {p:0, vel:0.0040+Math.random()*0.0050,
+    D.lazos.set(cl, {p:0, vel:0.011+Math.random()*0.016,
                      suelta:false, dir:Math.random()<0.5});
     creciendo++;
   }
@@ -475,7 +503,7 @@ function red(ctx,w,h,t){
   for(var i=0;i<P.length;i++){
     var latido=0.82+Math.sin(t*0.0035+P[i].f)*0.18;
     ctx.beginPath(); ctx.arc(P[i].x,P[i].y,P[i].r*latido,0,6.2832);
-    ctx.fillStyle='rgba(47,195,227,'+(0.30+reg*0.34).toFixed(3)+')';
+    ctx.fillStyle='rgba(47,195,227,'+(0.44+reg*0.42).toFixed(3)+')';
     ctx.fill();
   }
 }
