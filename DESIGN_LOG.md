@@ -2650,7 +2650,7 @@ a 86 — el alto con el que están calculadas las anclas de las secciones. Se
 resuelve impidiendo el salto de línea. Comprobado a 1440, 1200, 1100, 1000 y
 960: la barra se queda en 79 y nada desborda.
 
-### La guía del equipo, como página
+### Un solo documento de estatus y traspaso
 
 El documento para quien recibe el sitio pasa a ser una página en el repo:
 `docs/guia.html`. Misma paleta y tipografía que el sitio —habla del mismo
@@ -2665,3 +2665,15 @@ Las capturas están tomadas del editor real a 1024px, no son montajes.
 contraseña del sitio está escrita ahí**, así que quien tenga el enlace de la
 guía entra también al sitio. Es coherente con que el candado nunca fue
 seguridad, pero conviene saberlo antes de difundir el enlace.
+
+
+**Y se unifica.** Había cuatro documentos —la guía, el encargo para IT, la
+migración y el estado— y ya se habían contradicho una vez: `migrar-el-sitio.md`
+afirmaba que «deliberadamente no se conectó el editor a GitHub» dos días
+después de conectarlo. Ahora todo vive en `docs/guia.html`, con el índice en
+tres bloques —usar el sitio, pendientes, traspaso técnico— y los `.md` se
+borran. Una sola fuente que mantener.
+
+El formato hereda el del documento de traspaso: índice fijo a la izquierda,
+columna de lectura a la derecha, tema claro y oscuro, y el índice marcando la
+sección visible.

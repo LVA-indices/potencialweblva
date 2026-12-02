@@ -8,271 +8,516 @@
 <link rel="icon" type="image/svg+xml" href="../assets/iso_lva.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Paleta y tipografía del sitio: esta guía habla del mismo proyecto, no
-   debería parecer un documento de otro sitio. */
+/* Mismo lenguaje que el documento de traspaso: índice fijo a la izquierda,
+   columna de lectura a la derecha, y la paleta de marca de LVA. */
 :root{
-  --navy:#0B1E2F;  --navy-mid:#173A50;  --navy-soft:#122B41;
-  --paper:#FFFFFF; --paper-tint:#F4F7F8;
-  --teal:#2FC3E3;  --teal-deep:#056E80;
-  --yellow:#FFD816;
-  --tinta:#13212C; --tinta-suave:#4A5A66; --tenue:#7B939F;
-  --linea:#E2E9EC;
-  --max:860px;
+  --ground:#FFFFFF; --panel:#F7FAFB; --ink:#0B1E2F; --body:#4E5C66;
+  --soft:#6E7C85; --accent:#04758A; --accent-weak:#E4F1F5;
+  --rule:#D8E4E9; --rule-soft:#EAF1F4;
+  --ok:#0F7A5A; --wait:#A56A00; --code-bg:#F1F6F8;
 }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B1E2F; --panel:#0E2434; --ink:#FFFFFF; --body:#C4D2DA;
+    --soft:#93A7B1; --accent:#66D4EC; --accent-weak:#10323F;
+    --rule:#23404F; --rule-soft:#18313F;
+    --ok:#5FD3A8; --wait:#E8B65C; --code-bg:#102A38;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B1E2F; --panel:#0E2434; --ink:#FFFFFF; --body:#C4D2DA;
+  --soft:#93A7B1; --accent:#66D4EC; --accent-weak:#10323F;
+  --rule:#23404F; --rule-soft:#18313F;
+  --ok:#5FD3A8; --wait:#E8B65C; --code-bg:#102A38;
+}
+
 *{box-sizing:border-box}
 body{
-  margin:0; background:var(--paper-tint); color:var(--tinta);
-  font-family:'DM Sans',system-ui,-apple-system,sans-serif;
-  font-size:17px; line-height:1.6;
+  margin:0; background:var(--ground); color:var(--body);
+  font-family:'DM Sans',system-ui,sans-serif;
+  font-size:15.5px; line-height:1.68;
   -webkit-font-smoothing:antialiased;
 }
 
-/* ---------- cabecera ---------- */
-.cab{background:var(--navy); color:#fff; padding:44px 24px 40px}
-.cab__in{max-width:var(--max); margin:0 auto}
-.cab img{height:26px; display:block; margin-bottom:26px}
-.cab h1{margin:0 0 8px; font-size:clamp(28px,4vw,40px); line-height:1.15; font-weight:600; letter-spacing:-.02em}
-.cab p{margin:0; color:#9FB4C0; font-size:16px; max-width:52ch}
+.marco{
+  max-width:1180px; margin:0 auto;
+  padding:clamp(28px,4vw,52px) clamp(20px,4vw,40px) clamp(64px,8vw,104px);
+  display:grid; grid-template-columns:224px minmax(0,1fr);
+  gap:clamp(32px,5vw,72px); align-items:start;
+}
+@media (max-width:900px){ .marco{grid-template-columns:1fr; gap:0} }
 
-/* ---------- estructura ---------- */
-main{max-width:var(--max); margin:0 auto; padding:0 24px 72px}
-section{padding:40px 0; border-bottom:1px solid var(--linea)}
-section:last-child{border-bottom:0}
+/* ---------- índice ---------- */
+.indice{position:sticky; top:clamp(28px,4vw,52px)}
+@media (max-width:900px){
+  .indice{position:static; margin-bottom:36px; padding-bottom:22px; border-bottom:1px solid var(--rule)}
+}
+.indice__marca{
+  font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10.5px;
+  font-weight:500; letter-spacing:.16em; text-transform:uppercase; color:var(--accent);
+}
+.indice__titulo{
+  margin:8px 0 26px; font-size:17px; font-weight:700; line-height:1.25;
+  letter-spacing:-.014em; color:var(--ink);
+}
+.indice__grupo{
+  margin:22px 0 7px; font-family:'IBM Plex Mono',ui-monospace,monospace;
+  font-size:9.5px; font-weight:500; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--soft);
+}
+.indice__grupo:first-of-type{margin-top:0}
+.indice__lista{margin:0; padding:0 0 0 13px; list-style:none; border-left:2px solid var(--rule)}
+.indice__lista li{margin:0}
+.indice__lista a{
+  display:block; padding:5px 0; font-size:13.5px; line-height:1.4;
+  color:var(--soft); text-decoration:none; transition:color .15s ease;
+}
+.indice__lista a:hover{color:var(--accent)}
+.indice__lista a[aria-current="true"]{color:var(--ink); font-weight:500}
+
+/* ---------- contenido ---------- */
+h1{
+  margin:0 0 6px; font-size:clamp(26px,3.4vw,34px); font-weight:700;
+  line-height:1.16; letter-spacing:-.022em; color:var(--ink);
+}
+.bajada{margin:0 0 40px; font-size:16.5px; color:var(--soft); max-width:54ch}
+
+section{padding-top:38px; margin-top:38px; border-top:1px solid var(--rule-soft)}
+section:first-of-type{padding-top:0; margin-top:0; border-top:0}
+
 h2{
-  margin:0 0 20px; font-size:13px; font-weight:700; letter-spacing:.14em;
-  text-transform:uppercase; color:var(--teal-deep);
+  margin:0 0 18px; font-family:'IBM Plex Mono',ui-monospace,monospace;
+  font-size:11px; font-weight:500; letter-spacing:.15em;
+  text-transform:uppercase; color:var(--accent);
 }
-h3{margin:30px 0 10px; font-size:19px; font-weight:700; letter-spacing:-.01em}
+h3{margin:30px 0 9px; font-size:17px; font-weight:700; letter-spacing:-.012em; color:var(--ink)}
 h3:first-of-type{margin-top:0}
-p{margin:0 0 14px; max-width:68ch}
-ul,ol{margin:0 0 14px; padding-left:22px; max-width:66ch}
-li{margin-bottom:7px}
-strong{font-weight:700}
-a{color:var(--teal-deep)}
+p{margin:0 0 13px; max-width:66ch}
+ul,ol{margin:0 0 13px; padding-left:20px; max-width:64ch}
+li{margin-bottom:6px}
+strong{color:var(--ink); font-weight:700}
+a{color:var(--accent)}
 code{
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.88em;
-  background:#E8EFF1; padding:2px 6px; border-radius:5px; color:#2A4552;
+  font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:.86em;
+  background:var(--code-bg); padding:2px 6px; border-radius:4px; color:var(--ink);
 }
 
-/* ---------- acceso: lo primero que alguien necesita ---------- */
+/* ---------- acceso ---------- */
 .acceso{
-  display:flex; flex-wrap:wrap; gap:4px 34px; align-items:baseline;
-  margin:0 0 24px; padding:18px 22px;
-  background:var(--navy-soft); border-radius:12px; color:#fff;
+  display:flex; flex-wrap:wrap; gap:6px 32px; align-items:baseline;
+  margin:0 0 22px; padding:16px 20px;
+  background:var(--panel); border:1px solid var(--rule); border-radius:10px;
 }
-.acceso__e{font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--teal); display:block; margin-bottom:3px}
-.acceso a{color:#fff; font-weight:600; word-break:break-all}
-.acceso b{font-family:ui-monospace,Menlo,monospace; font-weight:600; font-size:16px}
+.acceso__e{
+  display:block; margin-bottom:2px;
+  font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10px;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--soft);
+}
+.acceso a{font-weight:500; word-break:break-all}
+.acceso b{font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:15px; color:var(--ink)}
 
 /* ---------- capturas ---------- */
-figure{margin:22px 0 26px}
+figure{margin:20px 0 24px}
 figure img{
-  width:100%; display:block; border-radius:10px;
-  border:1px solid var(--linea); box-shadow:0 10px 30px rgba(11,30,47,.10);
+  width:100%; display:block; border-radius:8px;
+  border:1px solid var(--rule); box-shadow:0 8px 26px rgba(11,30,47,.10);
 }
-figcaption{margin-top:9px; font-size:13.5px; color:var(--tenue); max-width:60ch}
+figcaption{
+  margin-top:8px; font-size:12.5px; line-height:1.5; color:var(--soft);
+  max-width:58ch; padding-left:1px;
+}
 
 /* ---------- estado ---------- */
-table{border-collapse:collapse; width:100%; margin:4px 0 14px; font-size:16px}
-td{padding:11px 0; border-bottom:1px solid var(--linea); vertical-align:top}
-td:last-child{text-align:right; white-space:nowrap; padding-left:16px}
-.si{color:#0E8A62; font-weight:600}
-.no{color:#C0392B; font-weight:600}
+.estado{border-collapse:collapse; width:100%; max-width:600px; margin:0 0 13px}
+.estado td{padding:10px 0; border-bottom:1px solid var(--rule-soft); font-size:15px}
+.estado tr:last-child td{border-bottom:0}
+.estado td:last-child{text-align:right; white-space:nowrap; padding-left:14px; font-size:13.5px}
+.campos{border-collapse:collapse; width:100%; margin:0 0 15px; font-size:14px}
+.campos td{padding:8px 12px 8px 0; border-bottom:1px solid var(--rule-soft); vertical-align:top}
+.campos td:first-child{white-space:nowrap; width:1%}
+.campos td:last-child{text-align:right; white-space:nowrap; color:var(--soft); font-size:12.5px}
+.si{color:var(--ok); font-weight:500}
+.no{color:#C0392B; font-weight:500}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .no{color:#FF9B8C} }
+:root[data-theme="dark"] .no{color:#FF9B8C}
 
 /* ---------- avisos ---------- */
 .nota{
-  margin:18px 0; padding:15px 18px; background:#fff;
-  border-left:3px solid var(--teal); border-radius:0 9px 9px 0;
-  font-size:15.5px; color:var(--tinta-suave);
+  margin:16px 0; padding:14px 17px; background:var(--accent-weak);
+  border-radius:8px; font-size:14.5px; line-height:1.6;
 }
-.nota strong{color:var(--tinta)}
-.ojo{border-left-color:var(--yellow)}
+.nota p{margin:0; max-width:62ch}
+.nota p + p{margin-top:8px}
 
-.pie{max-width:var(--max); margin:0 auto; padding:0 24px 56px; color:var(--tenue); font-size:14px}
+/* ---------- pie ---------- */
+.pie{
+  margin-top:48px; padding-top:20px; border-top:1px solid var(--rule-soft);
+  font-size:12.5px; color:var(--soft);
+}
 </style>
 </head>
 <body>
 
-<header class="cab">
-  <div class="cab__in">
-    <img src="../assets/brand/logos/lva-logo-white.svg" alt="LVA Índices">
+<div class="marco">
+
+  <nav class="indice" aria-label="Contenido">
+    <div class="indice__marca">Web LVA 2026</div>
+    <div class="indice__titulo">Guía del sitio y del blog</div>
+    <div class="indice__grupo">Usar el sitio</div>
+    <ul class="indice__lista">
+      <li><a href="#sitio">Sitio web</a></li>
+      <li><a href="#editor">Editor del blog</a></li>
+      <li><a href="#conexion">— Conexión</a></li>
+      <li><a href="#postear">— Publicar un post</a></li>
+      <li><a href="#quitar">— Quitar un post</a></li>
+      <li><a href="#estado">Qué funciona y qué no</a></li>
+    </ul>
+
+    <div class="indice__grupo">Pendientes</div>
+    <ul class="indice__lista">
+      <li><a href="#formulario">Formulario request demo</a></li>
+      <li><a href="#encargo">— Qué pedir a IT</a></li>
+      <li><a href="#acceso">Acceso clientes</a></li>
+      <li><a href="#lanzar">Antes de lanzar</a></li>
+    </ul>
+
+    <div class="indice__grupo">Traspaso técnico</div>
+    <ul class="indice__lista">
+      <li><a href="#mudanza">Mover el sitio</a></li>
+      <li><a href="#blog-archivos">El blog, sin base de datos</a></li>
+      <li><a href="#rehacer">Lo único que hay que rehacer</a></li>
+      <li><a href="#limites">Límites de GitHub Pages</a></li>
+    </ul>
+  </nav>
+
+  <main>
     <h1>Web LVA 2026</h1>
-    <p>Dónde está el sitio, cómo publicar en el blog y qué falta por conectar.</p>
-  </div>
-</header>
+    <p class="bajada">Dónde está el sitio, cómo publicar en el blog y qué falta
+    por conectar.</p>
 
-<main>
+    <section id="sitio">
+      <h2>Sitio web</h2>
 
-<section>
-  <h2>Sitio web</h2>
+      <div class="acceso">
+        <div><span class="acceso__e">URL</span>
+          <a href="https://lva-indices.github.io/potencialweblva/">lva-indices.github.io/potencialweblva/</a></div>
+        <div><span class="acceso__e">Contraseña</span><b>Prueba2026</b></div>
+      </div>
 
-  <div class="acceso">
-    <div><span class="acceso__e">URL</span>
-      <a href="https://lva-indices.github.io/potencialweblva/">lva-indices.github.io/potencialweblva/</a></div>
-    <div><span class="acceso__e">Contraseña</span><b>Prueba2026</b></div>
-  </div>
+      <p><strong>Estructura:</strong></p>
+      <ul>
+        <li>Portada</li>
+        <li>Agenda tu demo</li>
+        <li>Acceso clientes</li>
+        <li>Blog y un artículo de ejemplo</li>
+      </ul>
 
-  <p><strong>Estructura:</strong></p>
-  <ul>
-    <li>Portada</li>
-    <li>Agenda tu demo</li>
-    <li>Acceso clientes</li>
-    <li>Blog y un artículo de ejemplo</li>
-  </ul>
+      <figure>
+        <img src="img/candado.jpg" alt="Pantalla de contraseña del sitio" loading="lazy">
+        <figcaption>Lo primero que aparece al entrar.</figcaption>
+      </figure>
 
-  <figure>
-    <img src="img/candado.jpg" alt="Pantalla de contraseña del sitio">
-    <figcaption>Lo primero que aparece al entrar.</figcaption>
-  </figure>
+      <div class="nota">
+        <p>El candado y la contraseña que dejé <strong>no son seguridad
+        real</strong>: están en el código de la página. Solo evitan que el sitio
+        quede a la vista pública. El sitio hoy <strong>no aparece en
+        Google</strong> (no indexa).</p>
+      </div>
+    </section>
 
-  <div class="nota">
-    <p style="margin:0">El candado y la contraseña que dejé <strong>no son seguridad real</strong>:
-    están en el código de la página. Solo evitan que el sitio quede a la vista
-    pública. El sitio hoy <strong>no aparece en Google</strong> (no indexa).</p>
-  </div>
-</section>
+    <section id="editor">
+      <h2>Editor del blog</h2>
 
-<section>
-  <h2>Editor del blog</h2>
+      <div class="acceso">
+        <div><span class="acceso__e">URL</span>
+          <a href="https://lva-indices.github.io/potencialweblva/editor/">lva-indices.github.io/potencialweblva/editor/</a></div>
+        <div><span class="acceso__e">Contraseña</span><b>Prueba2026</b></div>
+      </div>
 
-  <div class="acceso">
-    <div><span class="acceso__e">URL</span>
-      <a href="https://lva-indices.github.io/potencialweblva/editor/">lva-indices.github.io/potencialweblva/editor/</a></div>
-    <div><span class="acceso__e">Contraseña</span><b>Prueba2026</b></div>
-  </div>
+      <figure>
+        <img src="img/editor.jpg" alt="El editor con un post a medio escribir" loading="lazy">
+        <figcaption>Se escribe encima de la página real: lo que ves es el post publicado.</figcaption>
+      </figure>
+    </section>
 
-  <figure>
-    <img src="img/editor.jpg" alt="El editor con un post a medio escribir">
-    <figcaption>Se escribe encima de la página real: lo que ves es el post publicado.</figcaption>
-  </figure>
+    <section id="conexion">
+      <h2>Conexión · solo la primera vez</h2>
 
-  <h3>Conexión (solo la primera vez)</h3>
+      <p>Para postear hay que usar una credencial de GitHub. Se pide solo una vez
+      y queda en tu navegador.</p>
 
-  <p>Para postear hay que usar una credencial de GitHub. Se pide solo una vez y
-  queda en tu navegador.</p>
+      <ol>
+        <li>Clic en el botón <strong>Publicar</strong>; el editor te lleva a crearla en GitHub.</li>
+        <li><strong>Resource owner:</strong> LVA-indices (no tu usuario).</li>
+        <li><strong>Repository access:</strong> <em>Only select repositories</em> → potencialweblva.</li>
+        <li><strong>Permissions ▸ Repository permissions ▸ Contents:</strong> <em>Read and write</em>.</li>
+        <li>Copia el token y pégalo en el editor.</li>
+      </ol>
 
-  <ol>
-    <li>Clic en el botón <strong>Publicar</strong>; el editor te lleva a crearla en GitHub.</li>
-    <li><strong>Resource owner:</strong> LVA-indices (no tu usuario).</li>
-    <li><strong>Repository access:</strong> <em>Only select repositories</em> → potencialweblva.</li>
-    <li><strong>Permissions ▸ Repository permissions ▸ Contents:</strong> <em>Read and write</em>.</li>
-    <li>Copia el token y pégalo en el editor.</li>
-  </ol>
+      <figure>
+        <img src="img/conectar.jpg" alt="Panel de conexión con los pasos y el campo del token" loading="lazy">
+        <figcaption>El editor trae los pasos y el enlace directo a GitHub.</figcaption>
+      </figure>
 
-  <figure>
-    <img src="img/conectar.jpg" alt="Panel de conexión con los cuatro pasos">
-    <figcaption>El editor trae los pasos y el enlace directo a GitHub.</figcaption>
-  </figure>
+      <div class="nota">
+        <p>Si sale <strong>«Generate token and request access»</strong>, la
+        organización exige que un administrador lo apruebe. Mientras tanto sirve
+        un <em>token clásico</em> (<code>github.com/settings/tokens</code>) con
+        ámbito <code>repo</code>. Ponle caducidad corta.</p>
+        <p>Es provisional: con servidor propio esto se reemplaza por un login normal.</p>
+      </div>
+    </section>
 
-  <div class="nota ojo">
-    <p style="margin:0 0 8px">Si sale <strong>«Generate token and request access»</strong>, la
-    organización exige que un administrador lo apruebe. Mientras tanto sirve un
-    <em>token clásico</em> (<code>github.com/settings/tokens</code>) con ámbito
-    <code>repo</code>. Ponle caducidad corta.</p>
-    <p style="margin:0">Es provisional: con servidor propio esto se reemplaza por un login normal.</p>
-  </div>
+    <section id="postear">
+      <h2>Publicar un post</h2>
 
-  <h3>Publicar un post</h3>
+      <ul>
+        <li><strong>+ Nuevo post</strong> deja el editor en blanco.</li>
+        <li><strong>Título, fecha y autor:</strong> clic encima y escribir.</li>
+        <li><strong>Portada:</strong> imagen, video o enlace de YouTube. Si es
+          imagen, <strong>arrástrala</strong> para elegir qué parte se ve.</li>
+        <li><strong>Edición de texto:</strong> selecciona texto para usar negrita,
+          enlaces o encabezados.</li>
+        <li><strong>Publicar</strong> pide el resumen para Google, ya propuesto y
+          editable. Es obligatorio.</li>
+      </ul>
 
-  <ul>
-    <li><strong>+ Nuevo post</strong> deja el editor en blanco.</li>
-    <li><strong>Título, fecha y autor:</strong> clic encima y escribir.</li>
-    <li><strong>Portada:</strong> imagen, video o enlace de YouTube. Si es imagen,
-      <strong>arrástrala</strong> para elegir qué parte se ve.</li>
-    <li><strong>Edición de texto:</strong> selecciona texto para usar negrita, enlaces o encabezados.</li>
-    <li><strong>Publicar</strong> pide el resumen para Google, ya propuesto y editable. Es obligatorio.</li>
-  </ul>
+      <figure>
+        <img src="img/publicar.jpg" alt="Ventana de publicar con el resumen para Google y la etiqueta" loading="lazy">
+        <figcaption>El resumen llega escrito desde tu primer párrafo. Se puede reescribir.</figcaption>
+      </figure>
 
-  <figure>
-    <img src="img/publicar.jpg" alt="Ventana de publicar con el resumen para Google y la etiqueta">
-    <figcaption>El resumen llega escrito desde tu primer párrafo. Se puede reescribir.</figcaption>
-  </figure>
+      <p>El post aparece en el blog en <strong>1 o 2 minutos</strong>.</p>
+    </section>
 
-  <p>El post aparece en el blog en <strong>1 o 2 minutos</strong>.</p>
+    <section id="quitar">
+      <h2>Quitar un post</h2>
+      <p>Desde el botón <strong>Entradas</strong>.</p>
+      <figure>
+        <img src="img/entradas.jpg" alt="Panel de entradas publicadas con el botón de quitar" loading="lazy">
+        <figcaption>Lista lo que hay publicado y lo quita del blog.</figcaption>
+      </figure>
+    </section>
 
-  <h3>Quitar un post</h3>
+    <section id="estado">
+      <h2>Qué funciona hoy y qué no</h2>
+      <table class="estado">
+        <tr><td>Navegar el sitio completo</td><td class="si">✓</td></tr>
+        <tr><td>Publicar y borrar posts</td><td class="si">✓</td></tr>
+        <tr><td>Correos del pie (<code>comercial@</code>, <code>soporte@</code>)</td><td class="si">✓ enlaces normales</td></tr>
+        <tr><td><strong>Formulario de demo</strong></td><td class="no">✗ no envía</td></tr>
+        <tr><td><strong>Acceso clientes</strong></td><td class="no">✗ sin autenticación</td></tr>
+      </table>
+    </section>
 
-  <p>Desde el botón <strong>Entradas</strong>.</p>
+    <section id="formulario">
+      <h2>Pendiente · formulario request demo</h2>
 
-  <figure>
-    <img src="img/entradas.jpg" alt="Panel de entradas publicadas con el botón de quitar">
-    <figcaption>Lista lo que hay publicado y lo quita del blog.</figcaption>
-  </figure>
-</section>
+      <p>Está terminado —valida, avisa de lo que falta, confirma—. Falta
+      <strong>a dónde manda los datos</strong>.</p>
 
-<section>
-  <h2>Qué funciona hoy y qué no</h2>
-  <table>
-    <tr><td>Navegar el sitio completo</td><td class="si">✓</td></tr>
-    <tr><td>Publicar y borrar posts</td><td class="si">✓</td></tr>
-    <tr><td>Correos del pie (<code>comercial@</code>, <code>soporte@</code>)</td><td class="si">✓ enlaces normales</td></tr>
-    <tr><td><strong>Formulario de demo</strong></td><td class="no">✗ no envía</td></tr>
-    <tr><td><strong>Acceso clientes</strong></td><td class="no">✗ sin autenticación</td></tr>
-  </table>
-</section>
+      <p><strong>No se puede resolver en GitHub Pages:</strong> solo entrega
+      archivos, no ejecuta nada. Un formulario necesita algo que reciba.</p>
 
-<section>
-  <h2>Pendientes</h2>
+      <p><strong>Lo que ya existe en LVA:</strong> web.lvaindices.com envía su
+      formulario a un punto propio dentro del mismo servidor
+      (<code>/api/request_demo</code>), y Elevest tiene el suyo con
+      <em>Solicitar Demo</em> entre sus asuntos. <strong>Esas solicitudes ya
+      entran al sistema de tickets.</strong></p>
 
-  <h3>Formulario request demo</h3>
-  <p>Está terminado —valida, avisa de lo que falta, confirma—. Falta
-  <strong>a dónde manda los datos</strong>.</p>
+      <p><strong>Qué no hacer:</strong> conectarlo a un servicio externo de
+      formularios. Los datos de cada solicitud pasarían por una empresa ajena sin
+      garantías contractuales, y sería un segundo camino para lo que ya está
+      resuelto.</p>
+    </section>
 
-  <p><strong>No se puede resolver en GitHub Pages:</strong> solo entrega
-  archivos, no ejecuta nada. Un formulario necesita algo que reciba.</p>
+    <section id="encargo">
+      <h2>Qué pedir a IT</h2>
 
-  <p><strong>Lo que ya existe en LVA:</strong> web.lvaindices.com envía su
-  formulario a un punto propio dentro del mismo servidor
-  (<code>/api/request_demo</code>), y Elevest tiene el suyo con <em>Solicitar
-  Demo</em> entre sus asuntos. <strong>Esas solicitudes ya entran al sistema de
-  tickets.</strong></p>
+      <p>Que el punto que ya existe acepte llamadas desde el dominio nuevo.
+      Nada que construir. Esto es lo que el formulario envía y lo que necesita
+      recibir de vuelta:</p>
 
-  <p><strong>Qué pedir a IT:</strong> que ese mismo punto acepte llamadas desde
-  el dominio nuevo. Nada que construir. Detalle técnico en
-  <code>docs/encargo-formulario-demo.md</code>.</p>
+      <p><strong>Envía</strong> un <code>POST</code> con
+      <code>Content-Type: application/x-www-form-urlencoded</code> y estos
+      campos:</p>
 
-  <p><strong>Qué no hacer:</strong> conectarlo a un servicio externo de
-  formularios. Los datos de cada solicitud pasarían por una empresa ajena sin
-  garantías contractuales, y sería un segundo camino para lo que ya está
-  resuelto.</p>
+      <table class="campos">
+        <tr><td><code>name</code></td><td>Nombre completo</td><td>obligatorio</td></tr>
+        <tr><td><code>email</code></td><td>Email corporativo</td><td>obligatorio</td></tr>
+        <tr><td><code>company</code></td><td>Empresa</td><td>obligatorio</td></tr>
+        <tr><td><code>phone</code></td><td>Teléfono</td><td>opcional</td></tr>
+        <tr><td><code>country</code></td><td>Chile · Colombia · México · Perú · Otro</td><td>obligatorio</td></tr>
+        <tr><td><code>clientType</code></td><td>AGF · Distribuidora · AFP · Asset Manager Intl · Otro</td><td>obligatorio</td></tr>
+        <tr><td><code>message</code></td><td>Mensaje libre</td><td>obligatorio</td></tr>
+        <tr><td><code>website</code></td><td><strong>Trampa para robots.</strong> Campo oculto que una persona nunca rellena. Si llega con contenido, descartar el envío en silencio y responder con éxito.</td><td>—</td></tr>
+        <tr><td><code>origen</code></td><td>Dominio desde el que se envió</td><td>—</td></tr>
+      </table>
 
-  <h3>Acceso clientes</h3>
-  <p>La pantalla está diseñada y funciona como interfaz: campos, validación,
-  mensajes. <strong>Falta conectarla con la autenticación real</strong>, que
-  vive del lado del servidor y es de IT.</p>
-  <p>Hoy el botón no entra a ninguna parte, a propósito.</p>
+      <p><strong>Necesita de vuelta</strong> JSON, y la cabecera
+      <code>Access-Control-Allow-Origin</code> con el dominio del sitio. Sin esa
+      cabecera el navegador no deja leer la respuesta y el formulario no puede
+      distinguir un envío correcto de uno fallido, que es justo lo que hay que
+      evitar.</p>
 
-  <h3>Dónde vivirá el sitio</h3>
-  <p>De eso dependen el <strong>formulario demo</strong>, el <strong>acceso de
-  clientes</strong> y el <strong>login del editor del blog</strong>.</p>
-  <p>La mudanza en sí es copiar archivos —es HTML, CSS y JavaScript, sin nada
-  que compilar—. Está detallada en <code>docs/migrar-el-sitio.md</code>, en el
-  repositorio.</p>
-</section>
+      <div class="nota">
+        <p>En el código, la dirección va en una sola línea:
+        <code>ENVIO_DEMO</code>, en <code>assets/brand/field.js</code>. Mientras
+        esté vacía, el formulario avisa de que no está conectado en vez de
+        fingir que envió.</p>
+      </div>
 
-<section>
-  <h2>Antes de lanzar</h2>
-  <p>Tres cosas son provisionales y hay que revertirlas:</p>
-  <ol>
-    <li><strong>Quitar el candado.</strong> Mientras esté, nadie entra sin la contraseña.</li>
-    <li><strong>Dejar que Google lo vea.</strong> Hoy un <code>robots.txt</code> pide
-      no indexar nada y cada página lleva una etiqueta <code>noindex</code>.
-      <em>(Acceso clientes lleva el suyo desde antes, a propósito: esa se queda fuera.)</em></li>
-    <li><strong>Conectar el formulario</strong>, o el botón principal del sitio no lleva a nada.</li>
-  </ol>
-  <div class="nota">
-    <p style="margin:0">Quitar el <code>noindex</code> no indexa el sitio al
-    instante: Google tiene que volver a pasar y puede tardar días o semanas. Si
-    hay fecha de lanzamiento, conviene quitarlo antes y pedir la indexación
-    desde Search Console.</p>
-  </div>
-</section>
+      <p>Sea cual sea la vía, dos cosas no son opcionales: <strong>probarla el
+      día que se conecte</strong>, enviando una solicitud de verdad, y
+      <strong>volver a probarla cada cierto tiempo</strong>. Un formulario roto
+      no avisa: simplemente dejan de llegar solicitudes.</p>
+    </section>
 
-</main>
+    <section id="acceso">
+      <h2>Pendiente · acceso clientes</h2>
+      <p>La pantalla está diseñada y funciona como interfaz: campos, validación,
+      mensajes. <strong>Falta conectarla con la autenticación real</strong>, que
+      vive del lado del servidor y es de IT.</p>
+      <p>Hoy el botón no entra a ninguna parte, a propósito.</p>
+    </section>
 
-<p class="pie">Web LVA 2026 · rama <code>PruebaUI</code> · documentación completa en <code>docs/</code></p>
+    <section id="lanzar">
+      <h2>Antes de lanzar</h2>
+      <p>Tres cosas son provisionales y hay que revertirlas:</p>
+      <ol>
+        <li><strong>Quitar el candado.</strong> Mientras esté, nadie entra sin la contraseña.</li>
+        <li><strong>Dejar que Google lo vea.</strong> Hoy un <code>robots.txt</code>
+          pide no indexar nada y cada página lleva una etiqueta <code>noindex</code>.
+          <em>(Acceso clientes lleva el suyo desde antes, a propósito: esa se queda fuera.)</em></li>
+        <li><strong>Conectar el formulario</strong>, o el botón principal del sitio no lleva a nada.</li>
+      </ol>
+      <div class="nota">
+        <p>Quitar el <code>noindex</code> no indexa el sitio al instante: Google
+        tiene que volver a pasar y puede tardar días o semanas. Si hay fecha de
+        lanzamiento, conviene quitarlo antes y pedir la indexación desde Search
+        Console.</p>
+      </div>
+    </section>
+
+    <section id="mudanza">
+      <h2>Mover el sitio a otro servidor</h2>
+
+      <p>De dónde viva el sitio dependen el <strong>formulario demo</strong>, el
+      <strong>acceso de clientes</strong> y el <strong>login del editor</strong>.</p>
+
+      <p>La mudanza en sí es <strong>copiar archivos</strong>. Es HTML, CSS y
+      JavaScript: sin framework, sin compilación, sin dependencias que instalar.</p>
+
+      <p><strong>Qué se copia:</strong> <code>index.html</code>,
+      <code>demo.html</code>, <code>acceso.html</code>, <code>blog.html</code>,
+      <code>styles.css</code>, <code>robots.txt</code>, y las carpetas
+      <code>assets/</code>, <code>blog/</code> y <code>editor/</code>.</p>
+
+      <p>No hay un solo dominio escrito en el código y todas las rutas son
+      relativas: funciona igual en la raíz de un dominio que en una subcarpeta.
+      Lo único que el sitio pide a internet es la tipografía de Google Fonts y
+      el enlace a LinkedIn.</p>
+
+      <p><strong>Qué no se copia:</strong> <code>docs/</code>,
+      <code>DESIGN_LOG.md</code> y <code>sincronizar.sh</code>, que son
+      documentación y andamiaje. Tampoco <code>admin/</code> ni
+      <code>traspaso.html</code>, que viven solo en la rama
+      <code>PruebaUI</code>.</p>
+
+      <p><strong>Qué gana el sitio con servidor:</strong> el formulario envía; la
+      publicación es inmediata, sin esperar la reconstrucción; el acceso al
+      editor puede ser un login real; y el acceso de clientes deja de ser una
+      pantalla de diseño.</p>
+
+      <p><strong>Qué se pierde al salir de GitHub:</strong> el historial de
+      cambios y poder volver atrás. Conviene mantener el repositorio como
+      respaldo aunque deje de publicar el sitio.</p>
+    </section>
+
+    <section id="blog-archivos">
+      <h2>El blog, sin base de datos</h2>
+
+      <p>Cada post es <strong>un archivo HTML</strong> en <code>blog/</code> y su
+      tarjeta vive en <code>blog.html</code>. No hay base de datos ni índice que
+      mantener: por eso el editor puede funcionar desde el navegador.</p>
+
+      <p>Eso tiene un techo. <strong>Con base de datos se podría:</strong>
+      usuarios con contraseña propia y permisos distintos; borradores que otra
+      persona revisa y aprueba; programar publicaciones; buscador y categorías
+      cuando haya decenas de posts; y recibir el formulario sin depender de
+      nadie.</p>
+
+      <p>Nada de eso es imprescindible para lanzar. Es la diferencia entre
+      <strong>publicar</strong> y <strong>administrar</strong>.</p>
+    </section>
+
+    <section id="rehacer">
+      <h2>Lo único que hay que rehacer</h2>
+
+      <p>Hoy el editor <strong>sube los archivos al repositorio</strong> por la
+      API de GitHub. Eso deja de aplicar al mudarse, y está previsto desde el
+      principio:</p>
+
+      <ul>
+        <li>Todo lo que sabe de GitHub vive en <code>editor/publicar.js</code>, y
+          solo ahí. Se borra ese archivo y su línea en
+          <code>editor/index.html</code>, y el editor sigue funcionando.</li>
+        <li>Sin él, <strong>Descargar</strong> entrega un <code>.zip</code> con
+          las carpetas ya armadas: se descomprime encima del sitio y cada archivo
+          cae en su sitio. Ese botón está oculto, no borrado: reaparece solo si
+          la publicación falla.</li>
+      </ul>
+
+      <p>Con servidor propio, publicar directo es sencillo de añadir —y de paso
+      la credencial de GitHub se sustituye por un login normal—. Mientras tanto
+      el <code>.zip</code> funciona en cualquier host: FTP, panel o lo que sea.</p>
+    </section>
+
+    <section id="limites">
+      <h2>Límites de estar en GitHub Pages</h2>
+
+      <table class="estado">
+        <tr><td><strong>No ejecuta nada en el servidor</strong><br>Solo entrega archivos. De ahí vienen el formulario mudo y el candado de mentira.</td></tr>
+        <tr><td><strong>No hay base de datos ni login</strong><br>Cualquier contraseña vive en el código, a la vista.</td></tr>
+        <tr><td><strong>El repositorio es público</strong><br>Se puede leer el código del sitio. Hacerlo privado exige plan de pago para seguir publicando.</td></tr>
+        <tr><td><strong>Tarda uno o dos minutos</strong><br>Cada cambio reconstruye el sitio.</td></tr>
+        <tr><td><strong>Límites de uso</strong><br>1 GB de archivos y unos 100 GB de tráfico al mes. El sitio pesa 11 MB.</td></tr>
+      </table>
+
+      <p>Lo que sí hace bien: sirve el sitio rápido y con HTTPS, no cuesta nada,
+      no hay servidor que mantener y guarda el historial de todos los cambios.
+      Lo que lo limita no es el tráfico: es que no puede ejecutar nada.</p>
+    </section>
+
+    <p class="pie">Web LVA 2026 · rama <code>PruebaUI</code></p>
+  </main>
+</div>
+
+<script>
+/* El índice marca dónde estás. Sin librerías: IntersectionObserver sobre las
+   secciones, que es justo para lo que existe. */
+(function(){
+  var enlaces = [].slice.call(document.querySelectorAll('.indice__lista a'));
+  var mapa = {};
+  enlaces.forEach(function(a){ mapa[a.getAttribute('href').slice(1)] = a; });
+
+  var secciones = [].slice.call(document.querySelectorAll('main section'));
+  if (!secciones.length || !('IntersectionObserver' in window)) return;
+
+  var visibles = {};
+  var obs = new IntersectionObserver(function(entradas){
+    entradas.forEach(function(e){ visibles[e.target.id] = e.isIntersecting; });
+    var actual = null;
+    secciones.forEach(function(s){ if (visibles[s.id] && !actual) actual = s.id; });
+    enlaces.forEach(function(a){ a.removeAttribute('aria-current'); });
+    if (actual && mapa[actual]) mapa[actual].setAttribute('aria-current', 'true');
+  }, { rootMargin: '-10% 0px -70% 0px' });
+
+  secciones.forEach(function(s){ obs.observe(s); });
+}());
+</script>
 
 </body>
 </html>
