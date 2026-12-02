@@ -2735,3 +2735,10 @@ sección visible.
 - El realce del nodo al cerrarse un enlace baja a menos de la mitad de brillo,
   con halo mucho más chico y apagado más rápido. Como estaba, se leía como
   fuegos artificiales en vez de como una conexión que se completa.
+
+## Hero — selección y opacidad de las opciones 1 y 2 (2 dic 2026)
+- Elegidas: mareas de spread (1), enjambre de precios (2) y la retícula de
+  cordillera que ya está en el sitio. Descartadas: barras (3) y la red de
+  correlaciones (4).
+- Mareas y enjambre suben alrededor de un tercio de opacidad: estaban pensadas
+  para no competir con el titular y se habían quedado cortas.

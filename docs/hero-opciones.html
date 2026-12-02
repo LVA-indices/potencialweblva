@@ -192,12 +192,12 @@ function mareas(ctx,w,h,t){
     ctx.lineTo(w,h); ctx.closePath();
 
     var g=ctx.createLinearGradient(0,y0-amp,0,h);
-    var a=0.16 - k*0.022;
+    var a=0.215 - k*0.028;
     g.addColorStop(0,'rgba(47,195,227,'+a.toFixed(3)+')');
     g.addColorStop(1,'rgba(2,169,195,0)');
     ctx.fillStyle=g; ctx.fill();
 
-    ctx.strokeStyle='rgba(102,212,236,'+(0.22-k*0.035).toFixed(3)+')';
+    ctx.strokeStyle='rgba(102,212,236,'+(0.30-k*0.046).toFixed(3)+')';
     ctx.lineWidth=1; ctx.stroke();
   }
 }
@@ -239,7 +239,7 @@ function enjambre(ctx,w,h,t){
   ctx.beginPath();
   for(var i=0;i<=120;i++){ var u=i/120, x=u*w, y=alturaEn(u);
     i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
-  ctx.strokeStyle='rgba(47,195,227,.30)'; ctx.lineWidth=1.6; ctx.stroke();
+  ctx.strokeStyle='rgba(47,195,227,.40)'; ctx.lineWidth=1.6; ctx.stroke();
 
   for(var k=0;k<D.p.length;k++){
     var p=D.p[k];
@@ -252,7 +252,7 @@ function enjambre(ctx,w,h,t){
     ctx.beginPath();
     ctx.arc(x+dx, y+dy, p.s, 0, 6.2832);
     var peso = 1 - Math.min(0.42, (p.s-0.6)/5.4*0.55);
-    ctx.fillStyle='rgba(102,212,236,'+(0.74*(1-d*0.45)*peso).toFixed(3)+')';
+    ctx.fillStyle='rgba(102,212,236,'+(0.97*(1-d*0.45)*peso).toFixed(3)+')';
     ctx.fill();
   }
 }
