@@ -474,9 +474,53 @@ button:focus-visible,
    pisa con su subrayado. Sin esa línea las pestañas flotan sueltas entre el
    titular y el contenido, que era el riesgo del diseño. */
 .tabs {
+  position: relative;
   margin-top: clamp(30px, 3.4vw, 44px);
   border-bottom: 1px solid var(--v5-rule-light);
 }
+
+/* Señal de que la tira sigue hacia un lado. En móvil no caben las cuatro
+   áreas y, sin esto, el corte limpio hace creer que solo hay dos. Aparece
+   únicamente cuando queda algo por ver de ese lado: una flecha permanente
+   mentiría al llegar al final. Las clases las pone startTabs(), en field.js,
+   leyendo el scroll de la tira. */
+.tabs::before,
+.tabs::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 1px;
+  width: 44px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s ease;
+  /* El velo arranca del mismo blanco de la sección, así el texto no se corta
+     en seco: se desvanece por debajo de la flecha. */
+  background-repeat: no-repeat;
+}
+
+/* El chevron va PRIMERO: en background-image la primera capa es la de arriba,
+   y con el velo delante la flecha quedaba invisible. */
+.tabs::after {
+  right: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232B7A8C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18l6-6-6-6'/%3E%3C/svg%3E"),
+    linear-gradient(to right, rgba(255,255,255,0) 0%, #FFFFFF 58%);
+  background-position: right 5px center, 0 0;
+  background-size: 13px 13px, 100% 100%;
+}
+
+.tabs::before {
+  left: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232B7A8C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E"),
+    linear-gradient(to left, rgba(255,255,255,0) 0%, #FFFFFF 58%);
+  background-position: left 5px center, 0 0;
+  background-size: 13px 13px, 100% 100%;
+}
+
+.tabs.hay-der::after,
+.tabs.hay-izq::before { opacity: 1; }
 
 /* .solutions es flex en columna desde que su bloque se centró en vertical. Un
    hijo flex se dimensiona por su contenido si nadie le pone un ancho, y la

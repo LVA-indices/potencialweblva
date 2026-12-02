@@ -2807,3 +2807,12 @@ sección visible.
 - El rótulo de la ficha ("Un solo click") baja a peso 500 y pierde un 22% de
   opacidad. Pesaba más que la propia navegación, y el orden de lectura pedía
   lo contrario: acompaña al título, no compite con él.
+
+## Soluciones: señal de que la tira sigue (2 dic 2026)
+- En móvil no caben las cuatro áreas y el corte limpio hacía creer que solo
+  había dos. Ahora el lado que todavía tiene algo por ver lleva un velo y un
+  chevron; al llegar al extremo desaparece y aparece el del otro lado. Una
+  flecha permanente mentiría al final del recorrido.
+- En escritorio, donde la tira entra completa, no se muestra ninguna.
+- Trampa de CSS: en background-image la PRIMERA capa es la de arriba. Con el
+  velo declarado primero, el chevron quedaba debajo y no se veía.

@@ -664,6 +664,20 @@
             }
         };
 
+        /* Señal de carrusel. En movil no caben las cuatro areas y el corte
+           limpio hace creer que solo hay dos. Se marca el lado que todavia
+           tiene algo por ver, y se quita al llegar al final: una flecha fija
+           mentiria. */
+        const caja = strip.parentElement;
+        const señales = () => {
+            const resto = strip.scrollWidth - strip.clientWidth;
+            caja.classList.toggle('hay-izq', strip.scrollLeft > 4);
+            caja.classList.toggle('hay-der', resto > 4 && strip.scrollLeft < resto - 4);
+        };
+        strip.addEventListener('scroll', señales, { passive: true });
+        window.addEventListener('resize', señales);
+        señales();
+
         tabs.forEach((tab, i) => {
             tab.addEventListener('click', () => select(tab, false));
             tab.addEventListener('keydown', e => {
