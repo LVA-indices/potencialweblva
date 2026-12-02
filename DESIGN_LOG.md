@@ -2756,3 +2756,12 @@ sección visible.
   más que en escritorio, así que una constante servía para un solo ancho.
 - La pantalla de acceso (data-soft) conserva siempre la cordillera: allí el
   dibujo va detrás de un formulario y está calibrado para eso.
+
+## Hero: sin marco y con rellenos livianos (2 dic 2026)
+- Mareas y enjambre se apagan hacia los cuatro bordes del canvas. Antes el
+  dibujo llegaba al borde y se cortaba en seco, y ese corte se leía como un
+  marco alrededor del hero.
+- El relleno de las mareas baja casi a la mitad: lo que da forma es el filo de
+  cada capa, no la masa. Con el relleno espeso se leían como bloques.
+- La cordillera no lleva el desvanecido: son líneas sueltas que ya mueren
+  solas, y es un dibujo aprobado que no hacía falta tocar.

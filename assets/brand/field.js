@@ -171,7 +171,9 @@
                 }
                 ctx.lineTo(w, h); ctx.closePath();
                 const g = ctx.createLinearGradient(0, y0 - amp, 0, h);
-                g.addColorStop(0, 'rgba(47,195,227,' + (0.215 - k * 0.028).toFixed(3) + ')');
+                // Relleno muy liviano: lo que da forma es el filo de cada capa,
+                // no la masa. Con el relleno espeso se leia como bloques.
+                g.addColorStop(0, 'rgba(47,195,227,' + (0.125 - k * 0.016).toFixed(3) + ')');
                 g.addColorStop(1, 'rgba(2,169,195,0)');
                 ctx.fillStyle = g; ctx.fill();
                 ctx.strokeStyle = 'rgba(102,212,236,' + (0.30 - k * 0.046).toFixed(3) + ')';
@@ -216,6 +218,26 @@
             }
         }
 
+        // El dibujo llega al borde del canvas y se corta en seco: se lee como
+        // un marco. Esto lo apaga hacia los cuatro lados.
+        desvanece() {
+            const ctx = this.ctx, w = this.w, h = this.h;
+            const previo = ctx.globalCompositeOperation;
+            ctx.globalCompositeOperation = 'destination-out';
+            const bordes = [
+                [0, 0, w * 0.14, 0], [w, 0, w * 0.86, 0],
+                [0, h, 0, h * 0.84], [0, 0, 0, h * 0.10]
+            ];
+            for (const [x0, y0, x1, y1] of bordes) {
+                const g = ctx.createLinearGradient(x0, y0, x1, y1);
+                g.addColorStop(0, 'rgba(0,0,0,1)');
+                g.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, w, h);
+            }
+            ctx.globalCompositeOperation = previo;
+        }
+
         resize() {
             const w = this.c.clientWidth, h = this.c.clientHeight;
             if (!w || !h) return false;
@@ -250,8 +272,8 @@
             this.k = (this.k || 0) + this.acc / 16.7;
             this.acc = 0;
             if (this.mode !== 'hero') this.drawCloud();
-            else if (this.motivo === 'mareas') this.drawMareas();
-            else if (this.motivo === 'enjambre') this.drawEnjambre();
+            else if (this.motivo === 'mareas') { this.drawMareas(); this.desvanece(); }
+            else if (this.motivo === 'enjambre') { this.drawEnjambre(); this.desvanece(); }
             else this.drawGrid();
         }
 
