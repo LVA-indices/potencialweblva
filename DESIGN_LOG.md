@@ -2765,3 +2765,9 @@ sección visible.
   cada capa, no la masa. Con el relleno espeso se leían como bloques.
 - La cordillera no lleva el desvanecido: son líneas sueltas que ya mueren
   solas, y es un dibujo aprobado que no hacía falta tocar.
+
+## Premios: la unidad junto a la cifra (2 dic 2026)
+- "26 años / De metodología" y "2 gremios / Nos respaldan", en vez de dejar la
+  unidad colgando en la etiqueta de abajo.
+- La unidad va dentro de la cifra pero al tamaño del titular de la tarjeta
+  (--txt-subtitulo): acompaña al número sin competir con él.

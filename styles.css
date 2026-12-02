@@ -936,6 +936,14 @@ button:focus-visible,
 }
 
 .award__stats .n { font-size: var(--txt-cifra); font-weight: 600; color: var(--v5-on-dark); font-variant-numeric: tabular-nums; }
+/* La unidad acompana a la cifra, no compite con ella: va al tamano del
+   titular de la tarjeta (.award__claim). */
+.award__stats .n .u {
+  font-size: var(--txt-subtitulo);
+  font-weight: 600;
+  margin-left: 0.3em;
+}
+
 .award__stats .l { margin-top: 6px; font-size: var(--txt-secundario); line-height: var(--lh-compacto); color: var(--v5-on-dark-dim); }
 
 .about { background: var(--v5-navy); padding: clamp(64px, 7.4vw, 104px) var(--v5-pad-content) clamp(64px, 6.8vw, 96px); }
