@@ -374,9 +374,14 @@ function red(ctx,w,h,t){
      a la vez, las demás esperan turno. Si todas arrancan juntas, lo que se ve
      es un fundido con la malla ya entera, no una malla formándose. */
   var CUPO=16, creciendo=0, soltando=0;
-  D.lazos.forEach(function(l){
-    if(l.p>0 && l.p<1){ l.suelta ? soltando++ : creciendo++; }
+  var ocupado={};              /* nodos que ya tienen una línea en obra */
+  D.lazos.forEach(function(l,k){
+    if(l.p>0 && l.p<1){
+      if(l.suelta) soltando++;
+      else { creciendo++; ocupado[k>>8]=1; ocupado[k&255]=1; }
+    }
   });
+  var cand=[];                 /* pares que podrían conectarse en este cuadro */
   for(var i=0;i<P.length;i++){
     for(var j=i+1;j<P.length;j++){
       var dx=P[i].x-P[j].x, dy=P[i].y-P[j].y;
@@ -400,10 +405,12 @@ function red(ctx,w,h,t){
         }
       } else {
         if(!lazo){
-          /* su turno todavía no llega, o la marea ya está bajando */
-          if(creciendo>=CUPO || D.lazos.size>=TECHO) continue;
-          lazo={p:0, vel:0.0040+Math.random()*0.0050, suelta:false};
-          D.lazos.set(clave,lazo); creciendo++;
+          /* No se crea aquí: recorrer los pares por índice hacía que las
+             primeras líneas salieran todas del mismo nodo, y la red parecía
+             un fuego artificial. Se anotan como candidatos y al cerrar el
+             cuadro se eligen al azar, repartidos entre nodos distintos. */
+          if(creciendo<CUPO && D.lazos.size<TECHO) cand.push(clave);
+          continue;
         }
         /* Si sobran conexiones para la marea de ahora, esta se va soltando
            aunque los dos nodos sigan correlacionados. */
@@ -419,10 +426,13 @@ function red(ctx,w,h,t){
       /* Inercia en el trazo: la punta arranca y llega despacio, en vez de
          viajar a velocidad constante. */
       var e=lazo.p*lazo.p*(3-2*lazo.p);
-      var px=P[i].x+(P[j].x-P[i].x)*e;
-      var py=P[i].y+(P[j].y-P[i].y)*e;
+      /* Cada línea nace en uno de sus dos extremos, echado a suerte: si todas
+         salen del nodo de índice menor, el tejido se lee ordenado y falso. */
+      var A = lazo.dir ? P[j] : P[i], B = lazo.dir ? P[i] : P[j];
+      var px=A.x+(B.x-A.x)*e;
+      var py=A.y+(B.y-A.y)*e;
       ctx.strokeStyle='rgba(102,212,236,'+(a*e).toFixed(3)+')';
-      ctx.beginPath(); ctx.moveTo(P[i].x,P[i].y); ctx.lineTo(px,py); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(px,py); ctx.stroke();
 
       /* La punta que avanza se ve, como si el dato estuviera llegando. */
       if(lazo.p<1 && lazo.p>0.04){
@@ -434,6 +444,20 @@ function red(ctx,w,h,t){
       if(lazo.p>=1 && a>0.40 && Math.random()<0.0009 && D.pulsos.length<30)
         D.pulsos.push({i:i,j:j,u:0,v:0.004+Math.random()*0.006});
     }
+  }
+
+  /* Reparto del turno: de todos los pares que podrían conectarse ahora, se
+     eligen unos pocos al azar y se evita que dos salgan del mismo nodo. Así
+     la red se va cosiendo desde varios puntos a la vez, no desde uno. */
+  while(cand.length && creciendo<CUPO && D.lazos.size<TECHO){
+    var pos=(Math.random()*cand.length)|0;
+    var cl=cand[pos]; cand[pos]=cand[cand.length-1]; cand.pop();
+    var na=cl>>8, nb=cl&255;
+    if(ocupado[na] || ocupado[nb]) continue;
+    ocupado[na]=1; ocupado[nb]=1;
+    D.lazos.set(cl, {p:0, vel:0.0040+Math.random()*0.0050,
+                     suelta:false, dir:Math.random()<0.5});
+    creciendo++;
   }
 
   /* pulsos */

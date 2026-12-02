@@ -2705,3 +2705,11 @@ sección visible.
   constante. Nodos y trazos, más apagados.
 - Ojo para la próxima: `t` cuenta cuadros, no milisegundos. Una constante
   pensada en segundos da ciclos de veinte minutos.
+
+## Hero opción 4 — el tejido ya no irradia de un punto (2 dic 2026)
+- Las conexiones nuevas se sorteaban por orden del doble bucle, así que las
+  primeras salían todas del nodo de índice más bajo: la red parecía un fuego
+  artificial. Ahora los pares candidatos se anotan durante el recorrido y al
+  cerrar el cuadro se eligen al azar, sin que dos nuevas compartan nodo.
+- Cada línea nace además en uno de sus dos extremos, echado a suerte. Si todas
+  salen del nodo de índice menor, el tejido se lee ordenado y falso.
