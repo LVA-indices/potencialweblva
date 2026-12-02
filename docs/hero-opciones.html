@@ -95,6 +95,20 @@ body{margin:0; background:var(--navy); color:#fff; font-family:'DM Sans',system-
   </div>
 </section>
 
+<section class="opcion">
+  <canvas data-hero="red"></canvas>
+  <div class="rotulo">Opción 4<b>Red de correlaciones</b></div>
+  <div class="centro">
+    <h1>La mejor versión de la información. Más de 20 años entregándola.</h1>
+    <p>Somos la plataforma que más de 120 gestoras en Chile, Colombia, México y Perú eligen para distribuir, invertir y cumplir.</p>
+    <div class="cifras">
+      <div class="cifra"><b>+11.000 IRF</b><span>Valorizados cada día</span></div>
+      <div class="cifra"><b>+1.400 BMKs</b><span>De renta fija local</span></div>
+      <div class="cifra"><b>+120 gestoras</b><span>Operando sobre nuestra data</span></div>
+    </div>
+  </div>
+</section>
+
 <script>
 (function(){
 'use strict';
@@ -287,7 +301,92 @@ function respiracion(ctx,w,h,t){
   ctx.strokeStyle='rgba(232,246,250,.26)'; ctx.lineWidth=1.2; ctx.stroke();
 }
 
-var motores={mareas:mareas, enjambre:enjambre, respiracion:respiracion};
+/* ---------------------------------------------------------------
+   4 · RED DE CORRELACIONES
+   Cada nodo es un instrumento; la línea entre dos aparece cuando se
+   mueven juntos y se apaga cuando se desacoplan. No es decoración:
+   es lo que hace una matriz de correlación, que además respira —
+   cuando el mercado se tensa, TODO se correlaciona y la red se
+   enciende entera. Ese pulso global es el «régimen» de abajo.
+   --------------------------------------------------------------- */
+var redDatos=null;
+function red(ctx,w,h,t){
+  if(!redDatos){
+    var rnd=semilla(777);
+    var nodos=[];
+    for(var i=0;i<86;i++){
+      nodos.push({
+        x:rnd(), y:rnd(),
+        /* deriva propia, lentísima y distinta en cada uno */
+        a:rnd()*6.283, b:rnd()*6.283,
+        va:0.00018+rnd()*0.00042, vb:0.00016+rnd()*0.00040,
+        amp:0.02+rnd()*0.055,
+        r: 0.9 + Math.pow(rnd(),2.6)*3.4,     /* unos pocos pesan más */
+        f:rnd()*6.283
+      });
+    }
+    redDatos={ n:nodos, regimen: suave(serie(900, semilla(21), 18), 6), pulsos:[] };
+  }
+  var D=redDatos, N=D.n;
+
+  /* El régimen: de 0 (mercado tranquilo, pocas conexiones) a 1 (todo
+     correlacionado). Se mueve muy despacio, como la volatilidad real. */
+  var idx=Math.floor(t*0.012)%(D.regimen.length-2);
+  var reg=Math.min(1, Math.max(0.42, 0.62 + D.regimen[idx]/26));
+
+  /* posiciones */
+  var P=[];
+  for(var i=0;i<N.length;i++){
+    var p=N[i];
+    P.push({
+      x:(p.x + Math.cos(p.a + t*p.va)*p.amp)*w,
+      y:(p.y + Math.sin(p.b + t*p.vb)*p.amp*1.25)*h,
+      r:p.r, f:p.f
+    });
+  }
+
+  /* aristas: cerca + en fase = correlacionados */
+  var umbral = (0.15 + reg*0.13) * Math.min(w,h) * 1.9;
+  ctx.lineWidth=1;
+  for(var i=0;i<P.length;i++){
+    for(var j=i+1;j<P.length;j++){
+      var dx=P[i].x-P[j].x, dy=P[i].y-P[j].y;
+      var d=Math.sqrt(dx*dx+dy*dy);
+      if(d>umbral) continue;
+      var fase=Math.sin((N[i].f-N[j].f)*2.1 + t*0.0022);
+      var corr=(fase*0.5+0.5)*reg;
+      var a=(1-d/umbral)*corr*0.85;
+      if(a<0.018) continue;
+      ctx.strokeStyle='rgba(102,212,236,'+a.toFixed(3)+')';
+      ctx.beginPath(); ctx.moveTo(P[i].x,P[i].y); ctx.lineTo(P[j].x,P[j].y); ctx.stroke();
+
+      /* de vez en cuando, un dato viaja por la conexión */
+      if(a>0.40 && Math.random()<0.0009 && D.pulsos.length<30)
+        D.pulsos.push({i:i,j:j,u:0,v:0.004+Math.random()*0.006});
+    }
+  }
+
+  /* pulsos */
+  for(var k=D.pulsos.length-1;k>=0;k--){
+    var q=D.pulsos[k]; q.u+=q.v;
+    if(q.u>=1){ D.pulsos.splice(k,1); continue; }
+    var A=P[q.i], B=P[q.j];
+    var x=A.x+(B.x-A.x)*q.u, y=A.y+(B.y-A.y)*q.u;
+    var fade=Math.sin(q.u*Math.PI);
+    ctx.beginPath(); ctx.arc(x,y,1.5,0,6.2832);
+    ctx.fillStyle='rgba(255,216,22,'+(0.55*fade).toFixed(3)+')'; ctx.fill();
+  }
+
+  /* nodos */
+  for(var i=0;i<P.length;i++){
+    var latido=0.82+Math.sin(t*0.0035+P[i].f)*0.18;
+    ctx.beginPath(); ctx.arc(P[i].x,P[i].y,P[i].r*latido,0,6.2832);
+    ctx.fillStyle='rgba(47,195,227,'+(0.52+reg*0.40).toFixed(3)+')';
+    ctx.fill();
+  }
+}
+
+var motores={mareas:mareas, enjambre:enjambre, respiracion:respiracion, red:red};
 document.querySelectorAll('canvas[data-hero]').forEach(function(c){
   montar(c, motores[c.getAttribute('data-hero')]);
 });
