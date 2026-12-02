@@ -2742,3 +2742,17 @@ sección visible.
   correlaciones (4).
 - Mareas y enjambre suben alrededor de un tercio de opacidad: estaban pensadas
   para no competir con el titular y se habían quedado cortas.
+
+## Hero: tres motivos que se sortean en cada carga (2 dic 2026)
+- El hero de la portada ya no dibuja siempre la cordillera. En cada carga se
+  sortea entre cordillera, mareas de spread y enjambre de precios, evitando
+  repetir el de la carga anterior (se recuerda en sessionStorage). Con tres
+  motivos y azar puro, repetir sería demasiado frecuente.
+- Mareas y enjambre se portaron desde docs/hero-opciones.html a field.js. Los
+  dos cuentan cuadros, no segundos, así que llevan su propio reloj dentro de
+  Field; y la cordillera se queda con sus 20 fps porque se redibuja entera.
+- La zona limpia del dibujo se mide del DOM, no se fija a ojo: se toma dónde
+  termina .hero__lead. En móvil la bajada ocupa cuatro líneas y baja mucho
+  más que en escritorio, así que una constante servía para un solo ancho.
+- La pantalla de acceso (data-soft) conserva siempre la cordillera: allí el
+  dibujo va detrás de un formulario y está calibrado para eso.

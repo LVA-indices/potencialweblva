@@ -23,6 +23,25 @@
         };
     }
 
+    // Camino aleatorio con la volatilidad agrupada y reversion a la media:
+    // es lo que hace que el dibujo se lea como un mercado y no como ruido.
+    function serie(n, rnd, vol) {
+        const v = []; let x = 0, sigma = vol;
+        for (let i = 0; i < n; i++) {
+            sigma = sigma * 0.94 + (rnd() * vol * 0.6) * 0.06;
+            x += (rnd() - 0.5) * sigma - x * 0.012;
+            v.push(x);
+        }
+        return v;
+    }
+
+    function suave(v, k) {
+        const o = v.slice();
+        for (let p = 0; p < k; p++)
+            for (let i = 1; i < o.length - 1; i++) o[i] = (o[i - 1] + o[i] * 2 + o[i + 1]) / 4;
+        return o;
+    }
+
     const CURVAS = [
         [0.753, 0.720, 0.585, 0.420, 0.348, 0.296, 0.250, 0.205, 0.170, 0.149],
         [0.851, 0.836, 0.750, 0.640, 0.590, 0.545, 0.510, 0.487, 0.470, 0.461]
@@ -60,8 +79,13 @@
 
     // ---------- el motivo ----------
     class Field {
-        constructor(canvas, mode, seed) {
+        constructor(canvas, mode, seed, motivo) {
             this.c = canvas; this.mode = mode; this.rnd = mulberry(seed);
+            // Que motivo dibuja el hero en esta carga. La pantalla de acceso
+            // (data-soft) se queda siempre con la cordillera.
+            this.motivo = motivo || 'cordillera';
+            // Hasta donde llega el texto del hero; lo recalcula resize().
+            this.libre = 0.72;
             // data-soft: variante atenuada y mas estirada en horizontal, para la
             // pantalla de acceso, donde el dibujo va detras de un formulario.
             this.soft = canvas.hasAttribute('data-soft');
@@ -75,6 +99,8 @@
             this.dir = r() < 0.5 ? -1 : 1;
             this.off = r() * 100;
             if (mode !== 'hero') this.seedCloud();
+            else if (this.motivo === 'mareas') this.seedMareas();
+            else if (this.motivo === 'enjambre') this.seedEnjambre();
         }
 
         seedCloud() {
@@ -93,10 +119,118 @@
             }
         }
 
+        // Cinco frentes de spread, cada uno con su propia serie y su propia
+        // velocidad: el desfase entre capas es lo que da la sensacion de marea.
+        seedMareas() {
+            this.capas = [];
+            for (let k = 0; k < 5; k++) {
+                this.capas.push({
+                    base: suave(serie(280, mulberry((this.off * 1000 | 0) + k * 77), 26), 3),
+                    amp: (1 - k * 0.13) * 0.10,
+                    vel: 0.026 + k * 0.011
+                });
+            }
+        }
+
+        seedEnjambre() {
+            const r = this.rnd;
+            this.curva = suave(serie(300, r, 30), 4);
+            this.nube = [];
+            for (let i = 0; i < 1100; i++) {
+                this.nube.push({
+                    u: r(), fase: r() * 6.2832,
+                    // Radios muy dispares: unos pocos se alejan y dan la
+                    // sensacion de dispersion, la mayoria sostiene la curva.
+                    rad: 8 + Math.pow(r(), 2.1) * 150,
+                    v: 0.0009 + r() * 0.0035,
+                    // Y tamanos dispares: con el calibre parejo la nube se
+                    // leia como ruido uniforme.
+                    s: 0.6 + Math.pow(r(), 3.1) * 5.4
+                });
+            }
+        }
+
+        drawMareas() {
+            const ctx = this.ctx, w = this.w, h = this.h, t = this.k, N = 160;
+            ctx.clearRect(0, 0, w, h);
+            for (let k = 0; k < this.capas.length; k++) {
+                const c = this.capas[k];
+                // Las capas arrancan bajo el texto, repartidas en lo que queda.
+                const hueco = Math.max(0.06, (1 - this.libre) * 0.62);
+                const y0 = h * (this.libre + k * hueco * 0.5), amp = c.amp * h,
+                      desfase = t * c.vel;
+                ctx.beginPath();
+                ctx.moveTo(0, h);
+                for (let i = 0; i <= N; i++) {
+                    const idx = (i + Math.floor(desfase)) % c.base.length;
+                    const sig = (idx + 1) % c.base.length;
+                    const f = desfase % 1;
+                    const val = c.base[idx] * (1 - f) + c.base[sig] * f;
+                    const onda = Math.sin(i * 0.055 + t * 0.0016 + k) * 0.25;
+                    ctx.lineTo(i / N * w, y0 + (val / 26) * amp + onda * amp - h * 0.04);
+                }
+                ctx.lineTo(w, h); ctx.closePath();
+                const g = ctx.createLinearGradient(0, y0 - amp, 0, h);
+                g.addColorStop(0, 'rgba(47,195,227,' + (0.215 - k * 0.028).toFixed(3) + ')');
+                g.addColorStop(1, 'rgba(2,169,195,0)');
+                ctx.fillStyle = g; ctx.fill();
+                ctx.strokeStyle = 'rgba(102,212,236,' + (0.30 - k * 0.046).toFixed(3) + ')';
+                ctx.lineWidth = 1; ctx.stroke();
+            }
+        }
+
+        drawEnjambre() {
+            const ctx = this.ctx, w = this.w, h = this.h, t = this.k, C = this.curva;
+            ctx.clearRect(0, 0, w, h);
+            const alturaEn = u => {
+                const pos = (u * (C.length - 80) + t * 0.018) % (C.length - 2);
+                const i = Math.floor(pos), f = pos - i;
+                // Mas abajo que en la pagina de opciones: alli el texto estaba
+                // centrado, aqui la bajada del hero cae donde iba la curva.
+                return h * (this.libre + (1 - this.libre) * 0.45)
+                    + ((C[i] * (1 - f) + C[i + 1] * f) / 30) * h * 0.12;
+            };
+            // El rastro de la serie: da sentido a la nube que lo rodea.
+            ctx.beginPath();
+            for (let i = 0; i <= 120; i++) {
+                const u = i / 120, x = u * w, y = alturaEn(u);
+                i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+            }
+            ctx.strokeStyle = 'rgba(47,195,227,.34)'; ctx.lineWidth = 1.6; ctx.stroke();
+
+            for (const p of this.nube) {
+                const ang = t * p.v + p.fase;
+                const dx = Math.cos(ang) * p.rad, dy = Math.sin(ang * 1.3) * p.rad * 0.38;
+                const d = Math.hypot(dx, dy) / p.rad;
+                const peso = 1 - Math.min(0.42, (p.s - 0.6) / 5.4 * 0.55);
+                const py = alturaEn(p.u) + dy;
+                // Zona limpia: lo que sube hacia el titular y la bajada se apaga.
+                // Sin esto los puntos mas dispersos pican sobre el texto.
+                const keep = Math.min(1, Math.max(0, (py / h - this.libre) / 0.09));
+                if (keep <= 0) continue;
+                ctx.beginPath();
+                ctx.arc(p.u * w + dx, py, p.s, 0, 6.2832);
+                ctx.fillStyle = 'rgba(102,212,236,' +
+                    (0.97 * (1 - d * 0.45) * peso * keep).toFixed(3) + ')';
+                ctx.fill();
+            }
+        }
+
         resize() {
             const w = this.c.clientWidth, h = this.c.clientHeight;
             if (!w || !h) return false;
             this.w = w; this.h = h;
+            // Donde termina el texto del hero, medido del DOM y no fijado a ojo:
+            // en movil la bajada ocupa cuatro lineas y baja mucho mas que en
+            // escritorio, asi que una constante serviria para un ancho solo.
+            if (this.mode === 'hero') {
+                const txt = document.querySelector('.hero__lead');
+                const top = this.c.getBoundingClientRect().top;
+                this.libre = txt
+                    ? Math.min(0.80, Math.max(0.40,
+                        (txt.getBoundingClientRect().bottom - top) / h + 0.03))
+                    : 0.72;
+            }
             this.c.width = Math.round(w * this.dpr);
             this.c.height = Math.round(h * this.dpr);
             this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -106,10 +240,19 @@
         draw(dt) {
             if (!this.w) return;
             this.acc += dt;
-            const step = this.mode === 'hero' ? 50 : 18;   // ~20 / ~55 fps
+            // La cordillera se redibuja entera cada cuadro y es cara: 20 fps le
+            // bastan. Los otros dos motivos necesitan mas para no verse a saltos.
+            const step = (this.mode === 'hero' && this.motivo === 'cordillera') ? 50 : 18;
             if (this.acc < step) return;
-            this.t += this.acc / 1000; this.acc = 0;
-            this.mode === 'hero' ? this.drawGrid() : this.drawCloud();
+            this.t += this.acc / 1000;
+            // Los motivos portados de la pagina de opciones cuentan cuadros,
+            // no segundos: se les lleva su propio reloj.
+            this.k = (this.k || 0) + this.acc / 16.7;
+            this.acc = 0;
+            if (this.mode !== 'hero') this.drawCloud();
+            else if (this.motivo === 'mareas') this.drawMareas();
+            else if (this.motivo === 'enjambre') this.drawEnjambre();
+            else this.drawGrid();
         }
 
         drawCloud() {
@@ -224,15 +367,33 @@
     }
 
     // ---------- arranque ----------
+    // El hero cambia de motivo en cada carga. Se recuerda el ultimo en la
+    // sesion para no repetirlo seguido: con tres motivos, el azar puro daria
+    // la misma animacion dos veces de cada tres pares de recargas.
+    const MOTIVOS = ['cordillera', 'mareas', 'enjambre'];
+
+    function sorteaMotivo() {
+        let previo = null;
+        try { previo = sessionStorage.getItem('lva-hero'); } catch (e) { }
+        const pool = MOTIVOS.filter(m => m !== previo);
+        const elegido = pool[(Math.random() * pool.length) | 0];
+        try { sessionStorage.setItem('lva-hero', elegido); } catch (e) { }
+        return elegido;
+    }
+
     function startFields() {
         const canvases = document.querySelectorAll('canvas[data-field]');
         if (!canvases.length) return;
 
         const seed = (Math.random() * 1e9) | 0;
         const fields = [];
+        const motivo = sorteaMotivo();
         canvases.forEach((c, i) => {
             const mode = c.getAttribute('data-field');
-            fields.push(new Field(c, mode, mode === 'hero' ? seed : (seed ^ 0x9e3779b9) + i));
+            // La pantalla de acceso (data-soft) conserva siempre la cordillera:
+            // alli el dibujo va detras de un formulario y esta calibrado para eso.
+            const m = (mode === 'hero' && !c.hasAttribute('data-soft')) ? motivo : 'cordillera';
+            fields.push(new Field(c, mode, mode === 'hero' ? seed : (seed ^ 0x9e3779b9) + i, m));
         });
 
         const onResize = () => fields.forEach(f => f.resize());
