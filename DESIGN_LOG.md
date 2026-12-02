@@ -2784,3 +2784,17 @@ sección visible.
 - Trampa resuelta: la regla que vuelve visible perdía por especificidad contra
   las que esconden (.rv .data .eyebrow son tres clases). La clase se repite
   —.rv .rv-ok.rv-ok— para empatar y ganar por orden.
+
+## Documento de diseño al día (2 dic 2026)
+- Tipografía: la sección citaba medidas de julio (hero 28→49, cuerpo 15 px) que
+  ya no existían. Ahora documenta las dos escalas reales —once variables de
+  tamaño, seis de interlineado— con su uso, y las tres reglas de composición
+  (balance/pretty, guiones en el justificado, container query).
+- El fondo animado: pasa de "la cordillera" a los tres motivos y el sorteo por
+  carga, con el código del sorteo, el de la serie que los alimenta, el de la
+  zona limpia medida del DOM y el del desvanecido de bordes.
+- Sección nueva "Aparición al hacer scroll", con las salvaguardas y las dos
+  trampas que costaron tiempo (especificidad y el acordeón).
+- traspaso.html no declaraba doctype ni charset. Servido por Pages se veía
+  bien por el encabezado del servidor, pero abierto en local los acentos se
+  rompían. Ya los lleva.

@@ -1,3 +1,7 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Traspaso técnico LVA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -457,6 +461,28 @@
   .pant figcaption span { display: block; margin-top: 3px; color: var(--soft); font-size: 12.5px; }
 
   .apunte { margin-top: 22px; font-size: 14px; color: var(--soft); }
+
+  .codigo {
+    margin-top: 18px;
+    padding: 18px 20px;
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+    background: var(--code-bg);
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 12.5px;
+    line-height: 1.62;
+    white-space: pre;
+    tab-size: 2;
+  }
+  .codigo b { font-weight: 600; color: var(--accent); }
+  .ruta {
+    margin-top: 20px;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 12.5px;
+    color: var(--soft);
+  }
+  .ruta strong { color: var(--ink); font-weight: 600; }
   .apunte strong { color: var(--ink); }
 
 
@@ -678,40 +704,95 @@
         <p class="apunte">Google Fonts: <a href="https://fonts.google.com/specimen/Google+Sans" target="_blank" rel="noopener">Google Sans</a> · <a href="https://fonts.google.com/specimen/DM+Sans" target="_blank" rel="noopener">DM Sans</a></p>
         <p>Además se usa <code>font-variant-numeric: tabular-nums</code> en las cifras, para que los números queden alineados en columna y se puedan comparar de un vistazo.</p>
 
+        <h3>Dos escalas cerradas</h3>
+        <p>No hay tamaños ni interlineados sueltos en el CSS: <strong>todo sale de once variables de tamaño y seis de interlineado</strong>, declaradas en <code>:root</code>. Si un bloque necesita una medida que no está en la escala, la pregunta es qué papel cumple ese bloque, no qué número ponerle.</p>
+
+        <div class="tabla">
+          <table>
+            <thead><tr><th>Variable</th><th>Tamaño</th><th>Dónde se usa</th></tr></thead>
+            <tbody>
+              <tr><td><code>--txt-post</code></td><td class="num">32 → 58 px</td><td>Titular del artículo del blog. Lo más grande del sitio.</td></tr>
+              <tr><td><code>--txt-portada</code></td><td class="num">30 → 52 px</td><td>Titular de hero y de página.</td></tr>
+              <tr><td><code>--txt-seccion</code></td><td class="num">25 → 36 px</td><td>Títulos de sección.</td></tr>
+              <tr><td><code>--txt-cifra</code></td><td class="num">22 → 30 px</td><td>Números destacados: cifras del hero, datos de Premios.</td></tr>
+              <tr><td><code>--txt-entrada</code></td><td class="num">18 → 25 px</td><td>Bajadas y títulos de tarjeta.</td></tr>
+              <tr><td><code>--txt-subtitulo</code></td><td class="num">19,5 px</td><td>Títulos de bloque.</td></tr>
+              <tr><td><code>--txt-articulo</code></td><td class="num">19,5 px</td><td>Cuerpo del artículo del blog: lectura larga.</td></tr>
+              <tr><td><code>--txt-cuerpo</code></td><td class="num">17,5 px</td><td>Todo el texto de lectura del sitio.</td></tr>
+              <tr><td><code>--txt-control</code></td><td class="num">16,5 px</td><td>Menú, botones y campos de formulario.</td></tr>
+              <tr><td><code>--txt-secundario</code></td><td class="num">14,5 px</td><td>Metadatos, pies y avisos.</td></tr>
+              <tr><td><code>--txt-etiqueta</code></td><td class="num">11,5 px</td><td>Rótulos en mayúscula con espaciado.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Los cinco primeros son fluidos: crecen con el ancho de la ventana entre los dos extremos de la tabla. Los seis últimos son fijos, porque un menú o un pie no ganan nada escalando.</p>
+
+        <div class="tabla">
+          <table>
+            <thead><tr><th>Variable</th><th>Interlínea</th><th>Para qué medida de columna</th></tr></thead>
+            <tbody>
+              <tr><td><code>--lh-titular</code></td><td class="num">1,18</td><td>Titulares grandes.</td></tr>
+              <tr><td><code>--lh-seccion</code></td><td class="num">1,28</td><td>Títulos de sección.</td></tr>
+              <tr><td><code>--lh-subtitulo</code></td><td class="num">1,32</td><td>Títulos de bloque y de tarjeta.</td></tr>
+              <tr><td><code>--lh-compacto</code></td><td class="num">1,55</td><td>Columna estrecha, hasta unos 35 caracteres.</td></tr>
+              <tr><td><code>--lh-cuerpo</code></td><td class="num">1,6</td><td>Columna media, entre 35 y 70 caracteres.</td></tr>
+              <tr><td><code>--lh-lectura</code></td><td class="num">1,7</td><td>El artículo del blog: lectura larga y seguida.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="nota">
+          <p><strong>El interlineado se elige por ancho de columna, no por tamaño de letra.</strong> El mismo cuerpo de 17,5 px necesita 1,55 dentro de una tarjeta angosta y 1,7 en el artículo del blog: en una columna larga el ojo necesita más guía para encontrar el inicio de la línea siguiente.</p>
+          <p><strong>El cuerpo nunca cambia solo.</strong> Al subir los párrafos sin tocar los títulos de bloque, estos quedaron más chicos que el texto que encabezaban y la jerarquía se invirtió. Cualquier ajuste de cuerpo obliga a revisar la escala completa.</p>
+        </div>
+
+        <h3>Cómo se ve la escala</h3>
         <div class="tipos">
           <div class="tipo">
-            <div class="tipo__muestra" style="font-size:44px;font-weight:600;line-height:1.22;letter-spacing:-.014em">La mejor versión de la información.</div>
-            <div class="tipo__spec"><span>Titular de hero</span> 28 → 49 px · peso 600 · interlínea 1,22</div>
+            <div class="tipo__muestra" style="font-size:52px;font-weight:600;line-height:1.18;letter-spacing:-.014em">La mejor versión de la información.</div>
+            <div class="tipo__spec"><span>Titular de hero</span> <code>--txt-portada</code> · 30 → 52 px · peso 600 · interlínea 1,18</div>
           </div>
 
           <div class="tipo">
-            <div class="tipo__muestra" style="font-size:33px;font-weight:600;line-height:1.28;letter-spacing:-.014em">Cuatro dominios, un solo estándar.</div>
-            <div class="tipo__spec"><span>Titular de sección</span> 24 → 36 px · peso 600 · interlínea 1,28</div>
+            <div class="tipo__muestra" style="font-size:36px;font-weight:600;line-height:1.28;letter-spacing:-.014em">Cuatro dominios, un solo estándar.</div>
+            <div class="tipo__spec"><span>Titular de sección</span> <code>--txt-seccion</code> · 25 → 36 px · peso 600 · interlínea 1,28</div>
           </div>
 
           <div class="tipo">
-            <div class="tipo__muestra" style="font-size:24px;font-weight:500;line-height:1.45;letter-spacing:-.012em">Somos los proveedores de servicios financieros más grandes de LATAM.</div>
-            <div class="tipo__spec"><span>Bajada</span> 19 → 26 px · peso 500 · interlínea 1,45</div>
+            <div class="tipo__muestra" style="font-size:25px;font-weight:500;line-height:1.32;letter-spacing:-.012em">Somos los proveedores de servicios financieros más grandes de LATAM.</div>
+            <div class="tipo__spec"><span>Bajada</span> <code>--txt-entrada</code> · 18 → 25 px · peso 500 · interlínea 1,32</div>
           </div>
 
           <div class="tipo">
-            <div class="tipo__muestra" style="font-size:15px;line-height:1.65"><strong style="font-weight:700">Consolidación de carteras automática</strong><br>Qué hay realmente en cada cartera, consolidado en minutos.</div>
-            <div class="tipo__spec"><span>Ficha</span> 15 px · título y cuerpo comparten medida; los separa la negrita</div>
+            <div class="tipo__muestra" style="font-size:30px;font-weight:600;line-height:1.18;font-variant-numeric:tabular-nums">+11.000 IRF <span style="font-size:19.5px">26 años</span></div>
+            <div class="tipo__spec"><span>Cifra</span> <code>--txt-cifra</code> · 22 → 30 px · la unidad que la acompaña baja a <code>--txt-subtitulo</code></div>
           </div>
 
           <div class="tipo">
-            <div class="tipo__muestra" style="font-size:18px;line-height:1.75">Este es un texto de muestra para ver el cuerpo del artículo: la medida de línea, el interlineado y cómo se comporta un párrafo largo cuando ocupa toda la columna de lectura.</div>
-            <div class="tipo__spec"><span>Artículo</span> 18 px · interlínea 1,75 · columna de 750 px (≈75 caracteres)</div>
+            <div class="tipo__muestra" style="font-size:19.5px;line-height:1.32;font-weight:600">Consolidación de carteras automática<br><span style="font-size:17.5px;font-weight:400;line-height:1.55;display:inline-block;margin-top:6px">Qué hay realmente en cada cartera, consolidado en minutos.</span></div>
+            <div class="tipo__spec"><span>Ficha</span> título <code>--txt-subtitulo</code> sobre cuerpo <code>--txt-cuerpo</code></div>
           </div>
 
           <div class="tipo">
-            <div class="tipo__muestra" style="font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase">Soluciones</div>
-            <div class="tipo__spec"><span>Rótulo</span> 11 px · peso 500 · espaciado 0,2 em</div>
+            <div class="tipo__muestra" style="font-size:19.5px;line-height:1.7">Este es un texto de muestra para ver el cuerpo del artículo: la medida de línea, el interlineado y cómo se comporta un párrafo largo cuando ocupa toda la columna de lectura.</div>
+            <div class="tipo__spec"><span>Artículo</span> <code>--txt-articulo</code> · 19,5 px · interlínea 1,7 · columna de 750 px (≈75 caracteres)</div>
+          </div>
+
+          <div class="tipo">
+            <div class="tipo__muestra" style="font-size:11.5px;font-weight:500;letter-spacing:.2em;text-transform:uppercase">Soluciones</div>
+            <div class="tipo__spec"><span>Rótulo</span> <code>--txt-etiqueta</code> · 11,5 px · peso 500 · espaciado 0,2 em</div>
           </div>
         </div>
 
+        <h3>Tres reglas de composición</h3>
+        <ul>
+          <li><strong>Viudas y huérfanas.</strong> Los titulares llevan <code>text-wrap: balance</code> y los párrafos <code>text-wrap: pretty</code>, para que ninguna línea quede sola con una palabra.</li>
+          <li><strong>Justificado con guiones.</strong> Donde el texto va justificado se activa <code>hyphens: auto</code> con <code>hyphenate-limit-chars: 8 4 3</code>. Sin eso, el justificado abre ríos de espacio entre palabras.</li>
+          <li><strong>Una <em>container query</em> decide si justificar</strong>, según el ancho de la columna y no del viewport. Si un texto aparece con espacios raros, es ahí.</li>
+        </ul>
 
-
+        <p class="ruta">Las dos escalas viven en <strong>styles.css</strong>, en el bloque <code>:root</code> (líneas 91–122).</p>
 </section>
 
 
@@ -776,17 +857,108 @@
 
       <section id="s-motor">
         <h2>El fondo animado</h2>
-        <p>La cordillera del hero <strong>no es un video ni una imagen</strong>: se dibuja en el navegador sobre un canvas. Pesa lo que pesa su código, y cada carga dibuja un paisaje distinto.</p>
+        <p>El fondo del hero <strong>no es un video ni una imagen</strong>: se dibuja en el navegador sobre un <code>canvas</code>. Pesa lo que pesa su código, y cada carga dibuja algo distinto.</p>
         <p>Se detiene cuando sale de pantalla o la pestaña pasa a segundo plano, y respeta la preferencia de <em>reducir movimiento</em> del sistema: quien la tiene activada ve un cuadro fijo.</p>
-        <p>Está construido como se dibujaría una serie de datos: <strong>puntos sobre una retícula, unidos por curvas</strong>. Hoy esos puntos son dummy, pero podrían ser datos reales.</p>
+
+        <h3>Tres motivos, uno por carga</h3>
+        <p>La portada sortea el motivo en cada visita y <strong>descarta el de la carga anterior</strong>, que queda guardado en la sesión del navegador. Con tres opciones y azar puro, repetir sería demasiado frecuente.</p>
+
+        <div class="tabla">
+          <table>
+            <thead><tr><th>Motivo</th><th>Qué dibuja</th><th>Función</th></tr></thead>
+            <tbody>
+              <tr><td><code>cordillera</code></td><td>Relieve de ruido fractal en retícula de perspectiva.</td><td><code>drawGrid()</code></td></tr>
+              <tr><td><code>mareas</code></td><td>Cinco frentes de spread que se desplazan a distinta velocidad.</td><td><code>drawMareas()</code></td></tr>
+              <tr><td><code>enjambre</code></td><td>1.100 puntos que orbitan una serie de precios en movimiento.</td><td><code>drawEnjambre()</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>El sorteo es esto, y nada más:</p>
+        <div class="codigo">const MOTIVOS = ['cordillera', 'mareas', 'enjambre'];
+
+function sorteaMotivo() {
+    let previo = null;
+    try { previo = sessionStorage.getItem('lva-hero'); } catch (e) { }
+    <b>const pool = MOTIVOS.filter(m =&gt; m !== previo);</b>
+    const elegido = pool[(Math.random() * pool.length) | 0];
+    try { sessionStorage.setItem('lva-hero', elegido); } catch (e) { }
+    return elegido;
+}</div>
+        <p class="apunte">Los <code>try</code> no son decorativos: en navegación privada <code>sessionStorage</code> puede lanzar excepción, y sin ellos el hero se quedaría en blanco.</p>
+
+        <h3>De dónde sale el movimiento</h3>
+        <p>Los tres motivos comen de la misma función. No es ruido aleatorio: es un <strong>camino aleatorio con la volatilidad agrupada y reversión a la media</strong>, que es lo que hace que el dibujo se lea como un mercado y no como estática de televisor.</p>
+        <div class="codigo">function serie(n, rnd, vol) {
+    const v = []; let x = 0, sigma = vol;
+    for (let i = 0; i &lt; n; i++) {
+        <b>sigma = sigma * 0.94 + (rnd() * vol * 0.6) * 0.06;</b>   // la volatilidad se agrupa
+        <b>x += (rnd() - 0.5) * sigma - x * 0.012;</b>              // y revierte a la media
+        v.push(x);
+    }
+    return v;
+}</div>
+
+        <h3>La zona limpia se mide, no se adivina</h3>
+        <p>Mareas y enjambre tienen que quedar por debajo del texto del hero. Esa altura <strong>se lee del DOM en cada <code>resize</code></strong>, porque en móvil la bajada ocupa cuatro líneas y baja mucho más que en escritorio: cualquier constante serviría para un solo ancho de pantalla.</p>
+        <div class="codigo">const txt = document.querySelector('.hero__lead');
+const top = this.c.getBoundingClientRect().top;
+<b>this.libre</b> = txt
+    ? Math.min(0.80, Math.max(0.40,
+        (txt.getBoundingClientRect().bottom - top) / h + 0.03))
+    : 0.72;</div>
+        <p>Los puntos del enjambre que suben hacia esa franja se apagan solos en vez de cortarse.</p>
+
+        <h3>Sin marco</h3>
+        <p>Mareas y enjambre se desvanecen hacia los cuatro bordes del canvas. Antes el dibujo llegaba al borde y se cortaba en seco, y ese corte recto se leía como un marco alrededor del hero.</p>
+        <div class="codigo">ctx.globalCompositeOperation = 'destination-out';
+// cuatro gradientes que borran hacia afuera
+for (const [x0, y0, x1, y1] of bordes) { ... }</div>
+
         <div class="motor">
           <figure><div class="motor__caja"><iframe data-motor="hero" title="Fondo del hero"></iframe></div>
-            <figcaption><b>Hero</b>Cordillera de ruido fractal. Cada carga dibuja un paisaje distinto.</figcaption></figure>
+            <figcaption><b>Hero</b>Uno de los tres motivos, sorteado en cada carga.</figcaption></figure>
           <figure><div class="motor__caja"><iframe data-motor="data" title="Nube de datos"></iframe></div>
             <figcaption><b>Nube</b>1.300 puntos en deriva, al pie de la sección de datos.</figcaption></figure>
         </div>
 
+        <p class="ruta">Todo esto vive en <strong>assets/brand/field.js</strong>, en la clase <code>Field</code>. La pantalla de Acceso clientes lleva el atributo <code>data-soft</code> y conserva siempre la cordillera, en su versión atenuada: allí el dibujo va detrás de un formulario y está calibrado para eso.</p>
       </section>
+
+
+      <section id="s-scroll">
+        <h2>Aparición al hacer scroll</h2>
+        <p>Los bloques de la portada entran con <strong>14 px de desplazamiento y un fundido de 0,62 s</strong>, con un escalón de 70 ms entre hermanos para que una fila de tarjetas no aparezca de golpe. Es corto a propósito: más recorrido deja de acompañar la lectura y empieza a pedir atención.</p>
+
+        <div class="nota">
+          <p><strong>Tres salvaguardas.</strong> Sin JavaScript, sin <code>IntersectionObserver</code> o con «reducir movimiento» activado, no se esconde nada y el sitio se ve como siempre. Lo que ya está en pantalla al cargar aparece sin animación, porque retrasar lo primero que se lee es un mal negocio. Y cada pieza se revela una sola vez: nada reaparece al volver a subir.</p>
+        </div>
+
+        <p>La primera salvaguarda es la que sostiene a las otras dos: <strong>el CSS solo esconde cuando la clase <code>rv</code> está en el <code>&lt;html&gt;</code>, y esa clase la pone el propio script</strong>. Si el script no corre, no hay nada oculto que rescatar.</p>
+        <div class="codigo">if (!('IntersectionObserver' in window)) return;
+if (window.matchMedia &amp;&amp;
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+<b>document.documentElement.classList.add('rv');</b></div>
+
+        <p>Después, cada pieza se observa una vez y se olvida:</p>
+        <div class="codigo">var io = new IntersectionObserver(function (entradas) {
+    entradas.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('rv-ok');
+        <b>io.unobserve(e.target);</b>
+    });
+}, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });</div>
+
+        <h3>Dos trampas que ya se pagaron</h3>
+        <ul>
+          <li><strong>Especificidad.</strong> La regla que vuelve visible perdía contra las que esconden, porque estas llegan a tres clases (<code>.rv .data .eyebrow</code>). La clase se repite —<code>.rv .rv-ok.rv-ok</code>— para empatar y ganar por orden. Los elementos tenían la clase correcta y seguían invisibles.</li>
+          <li><strong>El acordeón de Soluciones queda fuera a propósito.</strong> Tiene paneles posicionados en absoluto, y un <code>transform</code> sobre su contenedor les cambiaría el punto de referencia y los descolocaría.</li>
+        </ul>
+
+        <p class="ruta">El script está en <strong>assets/brand/revelar.js</strong> y los estilos al final de <strong>styles.css</strong>. La lista de bloques que se animan aparece en los dos sitios y <strong>tiene que coincidir</strong>: el selector de JS decide a quién observar, el de CSS a quién esconder.</p>
+      </section>
+
 
       <!-- ══ El arte de los datos ══
            Sección completa y funcional, oculta a propósito en esta versión del
