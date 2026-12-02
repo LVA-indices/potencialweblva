@@ -2725,3 +2725,8 @@ sección visible.
   frecuencia que no encaja con el primero, para que el recorrido no sea una
   elipse repitiéndose.
 - Menos etérea: líneas, nodos y pulsos con más presencia.
+
+## Hero opción 4 — un punto más de opacidad (2 dic 2026)
+- Líneas, nodos, punta, destello y pulsos suben alrededor de un tercio. Solo
+  los alfas de dibujo: el umbral que decide qué pares se conectan se deja
+  igual, para no cambiar la densidad de la red al tocar el brillo.
