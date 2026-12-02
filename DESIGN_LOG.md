@@ -2715,8 +2715,8 @@ sección visible.
   salen del nodo de índice menor, el tejido se lee ordenado y falso.
 
 ## Hero opción 4 — más rápida y más neuronal (2 dic 2026)
-- Los enlaces se arquean en vez de ir rectos, con curvatura fija por par. Una
-  malla de rectas se lee como un diagrama técnico, no como algo vivo.
+- Los enlaces se probaron arqueados y se volvió a la recta: la red tiene que
+  leerse como conexiones entre nodos, no como trazos dibujados.
 - Al cerrarse un enlace, el nodo de llegada se enciende un instante.
 - Ritmo: cada línea tarda ahora alrededor de un segundo, no cuatro; el ciclo de
   armado y desarmado baja a unos 25 s, con más líneas en obra a la vez.
