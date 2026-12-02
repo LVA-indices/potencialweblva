@@ -2771,3 +2771,16 @@ sección visible.
   unidad colgando en la etiqueta de abajo.
 - La unidad va dentro de la cifra pero al tamaño del titular de la tarjeta
   (--txt-subtitulo): acompaña al número sin competir con él.
+
+## Aparición al hacer scroll (rama scroll-suave, 2 dic 2026)
+- Cada bloque entra con 14 px de desplazamiento y un fundido de 0,62 s, con un
+  escalón de 70 ms entre hermanos. Corto a propósito: más que eso se nota como
+  efecto y compite con la lectura.
+- Tres salvaguardas: sin JS, sin IntersectionObserver o con "reducir
+  movimiento" activado no se esconde nada; lo que ya está en pantalla al
+  cargar aparece sin animación; y cada pieza se revela una sola vez.
+- No se anima el acordeón de Soluciones: tiene hijos posicionados en absoluto
+  y un transform sobre el contenedor les cambiaría el origen.
+- Trampa resuelta: la regla que vuelve visible perdía por especificidad contra
+  las que esconden (.rv .data .eyebrow son tres clases). La clase se repite
+  —.rv .rv-ok.rv-ok— para empatar y ganar por orden.
