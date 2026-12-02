@@ -2690,3 +2690,18 @@ sección visible.
   línea se traza de un nodo al otro, con la punta visible mientras llega; al
   desacoplarse se retrae en vez de desaparecer. Los pulsos de dato solo viajan por
   conexiones ya terminadas.
+
+## Hero opción 4 — la red se teje y se deshace (2 dic 2026)
+- Solo unas pocas líneas pueden estar trazándose a la vez; las demás esperan
+  turno. Antes todas arrancaban juntas y lo que se veía era un fundido con la
+  malla ya entera, no una malla formándose.
+- Marea lenta (~1 minuto de ida y vuelta) que decide CUÁNTAS conexiones se
+  sostienen: la red se teje, llega a su punto y después se deshace, también de
+  a poco. Primer intento: la marea movía el umbral de distancia, y con marea
+  baja la red no llegaba a formarse nunca. La marea manda sobre el cupo, no
+  sobre la geometría.
+- Inercia: el régimen persigue su valor en vez de saltar, y cada línea arranca
+  y llega despacio (smoothstep sobre el avance) en vez de viajar a velocidad
+  constante. Nodos y trazos, más apagados.
+- Ojo para la próxima: `t` cuenta cuadros, no milisegundos. Una constante
+  pensada en segundos da ciclos de veinte minutos.
