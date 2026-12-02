@@ -84,15 +84,16 @@ h1{
 }
 .bajada{margin:0 0 40px; font-size:16.5px; color:var(--soft); max-width:54ch}
 
-section{padding-top:38px; margin-top:38px; border-top:1px solid var(--rule-soft)}
+section{padding-top:44px; margin-top:44px; border-top:1px solid var(--rule-soft)}
 section:first-of-type{padding-top:0; margin-top:0; border-top:0}
 
+/* Los títulos de sección se leen como títulos: en mono y a 11px eran una
+   etiqueta más del fondo y había que buscarlos. */
 h2{
-  margin:0 0 18px; font-family:'IBM Plex Mono',ui-monospace,monospace;
-  font-size:11px; font-weight:500; letter-spacing:.15em;
-  text-transform:uppercase; color:var(--accent);
+  margin:0 0 16px; font-size:24px; font-weight:700;
+  line-height:1.22; letter-spacing:-.018em; color:var(--ink);
 }
-h3{margin:30px 0 9px; font-size:17px; font-weight:700; letter-spacing:-.012em; color:var(--ink)}
+h3{margin:28px 0 9px; font-size:17px; font-weight:700; letter-spacing:-.012em; color:var(--ink)}
 h3:first-of-type{margin-top:0}
 p{margin:0 0 13px; max-width:66ch}
 ul,ol{margin:0 0 13px; padding-left:20px; max-width:64ch}
