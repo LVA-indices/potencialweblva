@@ -2810,9 +2810,18 @@ sección visible.
 
 ## Soluciones: señal de que la tira sigue (2 dic 2026)
 - En móvil no caben las cuatro áreas y el corte limpio hacía creer que solo
-  había dos. Ahora el lado que todavía tiene algo por ver lleva un velo y un
-  chevron; al llegar al extremo desaparece y aparece el del otro lado. Una
-  flecha permanente mentiría al final del recorrido.
-- En escritorio, donde la tira entra completa, no se muestra ninguna.
-- Trampa de CSS: en background-image la PRIMERA capa es la de arriba. Con el
-  velo declarado primero, el chevron quedaba debajo y no se veía.
+  había dos. El lado que todavía tiene algo por ver lleva un desvanecido; al
+  llegar al extremo desaparece y aparece el del otro lado. Una señal
+  permanente mentiría al final del recorrido.
+- Criterio, siguiendo a Material: en táctil manda el gesto, así que solo se
+  ve el desvanecido con la pestaña siguiente asomando; la flecha aparece solo
+  con puntero fino, donde arrastrar en horizontal no es evidente. Aquí la
+  tira cabe entera en escritorio, así que el desbordamiento casi siempre
+  ocurre en pantallas táctiles.
+- En táctil la flecha ni siquiera captura el toque: si lo hiciera, deslizar
+  desde el borde —donde el pulgar empieza el gesto— no haría nada.
+- Dos trampas de CSS: en background-image la PRIMERA capa es la de arriba (con
+  el velo declarado primero, la flecha quedaba debajo, invisible); y un
+  pseudo-elemento con pointer-events:none dejaba pasar el clic a la pestaña
+  de detrás, que se seleccionaba sin que la tira se moviera. Por eso ahora es
+  un botón de verdad.

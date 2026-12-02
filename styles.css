@@ -480,47 +480,64 @@ button:focus-visible,
 }
 
 /* Señal de que la tira sigue hacia un lado. En móvil no caben las cuatro
-   áreas y, sin esto, el corte limpio hace creer que solo hay dos. Aparece
-   únicamente cuando queda algo por ver de ese lado: una flecha permanente
-   mentiría al llegar al final. Las clases las pone startTabs(), en field.js,
-   leyendo el scroll de la tira. */
-.tabs::before,
-.tabs::after {
-  content: "";
+   áreas y, sin esto, el corte limpio hace creer que solo hay dos.
+   El velo se muestra siempre; la flecha, solo con puntero fino. Es el
+   estándar: en táctil el gesto ya es deslizar y el desvanecido basta como
+   indicio, mientras que con ratón arrastrar en horizontal no es evidente.
+   Aquí además la tira cabe entera en escritorio, así que el desbordamiento
+   casi siempre ocurre en pantallas táctiles.
+   Es un botón de verdad, no un adorno: la primera versión era un pseudo-
+   elemento con pointer-events:none y el clic se colaba a la pestaña de
+   detrás, que se seleccionaba sin que la tira se moviera.
+   Los crea startTabs() en field.js; sin JS no aparece nada que no funcione. */
+.tabs__ir {
   position: absolute;
   top: 0;
   bottom: 1px;
-  width: 44px;
-  pointer-events: none;
+  width: 56px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
   opacity: 0;
+  pointer-events: none;            /* mientras no haya nada por ver de ese lado */
   transition: opacity .2s ease;
-  /* El velo arranca del mismo blanco de la sección, así el texto no se corta
-     en seco: se desvanece por debajo de la flecha. */
   background-repeat: no-repeat;
+  /* El chevron va PRIMERO: en background-image la primera capa es la de
+     arriba, y con el velo delante la flecha quedaba invisible. En táctil se
+     deja en 0 y solo queda el velo. */
+  background-size: 0 0, 100% 100%;
 }
 
-/* El chevron va PRIMERO: en background-image la primera capa es la de arriba,
-   y con el velo delante la flecha quedaba invisible. */
-.tabs::after {
+@media (hover: hover) and (pointer: fine) {
+  .tabs__ir { background-size: 13px 13px, 100% 100%; }
+}
+
+.tabs__ir--der {
   right: 0;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232B7A8C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18l6-6-6-6'/%3E%3C/svg%3E"),
-    linear-gradient(to right, rgba(255,255,255,0) 0%, #FFFFFF 58%);
+    linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,.72) 46%, #FFFFFF 86%);
   background-position: right 5px center, 0 0;
-  background-size: 13px 13px, 100% 100%;
 }
 
-.tabs::before {
+.tabs__ir--izq {
   left: 0;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232B7A8C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E"),
-    linear-gradient(to left, rgba(255,255,255,0) 0%, #FFFFFF 58%);
+    linear-gradient(to left, rgba(255,255,255,0) 0%, rgba(255,255,255,.72) 46%, #FFFFFF 86%);
   background-position: left 5px center, 0 0;
-  background-size: 13px 13px, 100% 100%;
 }
 
-.tabs.hay-der::after,
-.tabs.hay-izq::before { opacity: 1; }
+.tabs.hay-der .tabs__ir--der,
+.tabs.hay-izq .tabs__ir--izq { opacity: 1; }
+
+/* Solo con ratón se vuelve pulsable. En táctil tiene que dejar pasar el dedo:
+   si capturara el toque, deslizar desde el borde —justo donde el pulgar
+   empieza el gesto— no haría nada. */
+@media (hover: hover) and (pointer: fine) {
+  .tabs.hay-der .tabs__ir--der,
+  .tabs.hay-izq .tabs__ir--izq { pointer-events: auto; }
+}
 
 /* .solutions es flex en columna desde que su bloque se centró en vertical. Un
    hijo flex se dimensiona por su contenido si nadie le pone un ancho, y la

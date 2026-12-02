@@ -667,8 +667,31 @@
         /* Señal de carrusel. En movil no caben las cuatro areas y el corte
            limpio hace creer que solo hay dos. Se marca el lado que todavia
            tiene algo por ver, y se quita al llegar al final: una flecha fija
-           mentiria. */
+           mentiria.
+
+           Son botones de verdad y desplazan la tira. La primera version era
+           decorativa y el clic se colaba a la pestana de detras: se cambiaba
+           de area sin que nada se moviera, que es justo lo contrario de lo
+           que una flecha promete. */
         const caja = strip.parentElement;
+
+        const flecha = (lado, etiqueta, signo) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'tabs__ir tabs__ir--' + lado;
+            b.setAttribute('aria-label', etiqueta);
+            // El teclado ya recorre las areas con las flechas del cursor: estos
+            // botones son ayuda para el dedo y el raton, y no entran al tabulador.
+            b.tabIndex = -1;
+            b.addEventListener('click', () => {
+                strip.scrollBy({ left: signo * strip.clientWidth * 0.8, behavior: 'smooth' });
+            });
+            caja.appendChild(b);
+            return b;
+        };
+        flecha('izq', 'Ver áreas anteriores', -1);
+        flecha('der', 'Ver más áreas', 1);
+
         const señales = () => {
             const resto = strip.scrollWidth - strip.clientWidth;
             caja.classList.toggle('hay-izq', strip.scrollLeft > 4);
